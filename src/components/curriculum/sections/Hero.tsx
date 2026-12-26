@@ -1,91 +1,86 @@
-import cvJson from '@/mocks/cv.json'
-import Section from '../Section'
-import Image from 'next/image'
-import { GlobeIcon, MailIcon, PhoneIcon } from 'lucide-react'
-import { SOCIAL_ICONS } from '@/lib/SocialIcons'
 import Link from 'next/link'
+import type { Locale, SiteSettingsData } from '@/lib/payload/queries'
 
-function Hero({}) {
-  const { basics } = cvJson
-  const { name, label, email, image, location, phone, profiles } = basics
-
-  const linkedinUrl = profiles.find(
-    ({ network }) => network === 'LinkedIn'
-  )?.url
-
-  const { city, region } = location
-
-  const printInfo = [email, phone, linkedinUrl].filter(Boolean).join(' • ')
-  return (
-    <Section id={'hero'}>
-      <div className="flex flex-col-reverse max-[450px]:items-center max-[450px]:text-center min-[451px]:flex-row w-full justify-between items-center gap-4 min-[451px]:gap-1">
-        <div className="flex flex-col gap-2 min-[451px]:pr-8 max-[450px]:items-center max-[450px]:text-center">
-          <h1 className="text-3xl sm:text-4xl font-bold dark:text-white">{name}</h1>
-          <h2 className="text-xl font-medium text-neutral-700 text-balance dark:text-neutral-300">
-            {label}
-          </h2>
-          <span className="text-sm text-neutral-600 dark:text-neutral-400 inline-flex items-center gap-1 tracking-tight">
-            <GlobeIcon className="size-4" />
-            {city === null && region === null
-              ? 'Ubicación desconocida'
-              : `${city}, ${region}`}
-          </span>
-          <footer className="hidden print:block text-sm text-neutral-600 dark:text-neutral-400">{printInfo}</footer>
-          <footer className="flex gap-1 text-xs text-neutral-500 dark:text-neutral-400 mt-2 print:hidden">
-            {email && (
-              <Link
-                href={`mailto:${email}`}
-                title={`Enviar un correo a ${name} al mail ${email}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-neutral-500 dark:text-neutral-400 border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 hover:border-neutral-300 dark:hover:bg-neutral-800 dark:hover:border-neutral-600 inline-flex items-center justify-center border rounded-md p-1 h-8 w-8 transition-all duration-300"
-              >
-                <MailIcon className="size-5" />
-              </Link>
-            )}
-            {phone && (
-              <Link
-                href={`tel:${phone}`}
-                title={`llamar por telefono a ${name} al telefono ${phone}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-neutral-500 dark:text-neutral-400 border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 hover:border-neutral-300 dark:hover:bg-neutral-800 dark:hover:border-neutral-600 inline-flex items-center justify-center border rounded-md p-1 h-8 w-8 transition-all duration-300"
-              >
-                <PhoneIcon className="size-5" />
-              </Link>
-            )}
-            {profiles && profiles.length > 0
-              ? profiles.map(({ network, url }) => {
-                  const Icon = SOCIAL_ICONS[network]
-                  return (
-                    <Link
-                      key={network}
-                      href={url}
-                      title={`Visitar el perfil de ${name} en ${network}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-neutral-500 dark:text-neutral-400 border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 hover:border-neutral-300 dark:hover:bg-neutral-800 dark:hover:border-neutral-600 inline-flex items-center justify-center border rounded-md p-1 h-8 w-8 transition-all duration-300"
-                    >
-                      <Icon className="size-5" />
-                    </Link>
-                  )
-                })
-              : null}
-          </footer>
-        </div>
-        <figure className="shrink-0">
-          <Image
-            width={144}
-            height={144}
-            src={image}
-            alt={name}
-            priority
-            className="size-36 rounded-md object-cover aspect-square"
-          />
-        </figure>
-      </div>
-    </Section>
-  )
+interface HeroProps {
+  siteSettings: SiteSettingsData
+  locale?: Locale
 }
 
-export default Hero
+function displayUrl(raw: string): string {
+  return raw.replace(/^https?:\/\//i, '').replace(/\/$/, '')
+}
+
+export default function Hero({ siteSettings, locale = 'es' }: HeroProps) {
+  const { fullName, jobTitle, email, location, socialLinks } = siteSettings
+
+  // Pure ATS single-column text header: no photo, no pills, no phone number (privacy rule)
+  const cleanLinks = (socialLinks || []).filter(
+    (s) => s.url && /^https?:\/\//i.test(s.url)
+  )
+
+  return (
+    <header id="hero" className="mb-4 pb-3 border-b border-foreground/85 print:mb-2 print:pb-1.5 print:border-black">
+      <h1 className="font-sans text-2xl sm:text-[26px] font-bold tracking-tight text-foreground leading-tight print:text-[18px] print:text-black">
+        {fullName}
+      </h1>
+
+      {jobTitle && (
+        <p className="mt-0.5 text-sm font-medium text-foreground/85 print:text-[10px] print:text-neutral-900">
+          {jobTitle}
+        </p>
+      )}
+
+      <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 sm:gap-x-2 text-xs text-muted-foreground leading-snug print:mt-0.5 print:gap-x-1.5 print:gap-y-0 print:text-[9px] print:text-neutral-800">
+        {location && (
+          <span className="inline-flex min-h-[24px] items-center whitespace-nowrap print:min-h-0">
+            {location}
+          </span>
+        )}
+        {email && (
+          <span className="inline-flex items-center gap-x-2 print:gap-x-1.5 whitespace-nowrap">
+            {location && (
+              <span aria-hidden="true" className="hidden sm:inline print:inline">
+                |
+              </span>
+            )}
+            <Link
+              href={`mailto:${email}`}
+              className="inline-flex min-h-[24px] items-center hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm print:min-h-0 print:text-black"
+            >
+              {email}
+            </Link>
+          </span>
+        )}
+        <span className="inline-flex items-center gap-x-2 print:gap-x-1.5 whitespace-nowrap">
+          <span aria-hidden="true" className="hidden sm:inline print:inline">
+            |
+          </span>
+          <Link
+            href="https://joshtin.tech"
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex min-h-[24px] items-center hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm print:min-h-0 print:text-black"
+          >
+            joshtin.tech
+          </Link>
+        </span>
+        {cleanLinks.map(({ network, url }) => (
+          <span key={network} className="inline-flex items-center gap-x-2 print:gap-x-1.5 whitespace-nowrap">
+            <span aria-hidden="true" className="hidden sm:inline print:inline">
+              |
+            </span>
+            <Link
+              href={url}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label={`${displayUrl(url)} (${network}${locale === 'en' ? ', opens in new tab' : ', abre en nueva pestaña'})`}
+              className="inline-flex min-h-[24px] items-center hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm print:min-h-0 print:text-black"
+            >
+              {displayUrl(url)}
+            </Link>
+          </span>
+        ))}
+      </p>
+    </header>
+  )
+}
