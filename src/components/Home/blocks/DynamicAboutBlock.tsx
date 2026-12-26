@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { m, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { Award, CheckCircle, Compass, MapPin } from 'lucide-react'
 import { RichText } from '@/components/blog/RichText'
 import type { Locale, SiteSettingsData } from '@/lib/payload/queries'
@@ -56,6 +57,13 @@ export function DynamicAboutBlock({
   siteSettings,
 }: DynamicAboutBlockProps) {
   const dict = getDictionary(locale)
+  const shouldReduceMotion = useReducedMotion()
+  const sectionRef = React.useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  })
+  const columnOffsetY = useTransform(scrollYProgress, [0, 1], [12, -12])
   const displayTitle = title || block?.title || siteSettings?.aboutTitle || dict.about.defaultTitle
   const displayBio = fullBio !== undefined ? fullBio : siteSettings?.fullBio
   const displayMetrics = metrics && metrics.length > 0 ? metrics : siteSettings?.metrics || []
@@ -98,6 +106,7 @@ export function DynamicAboutBlock({
 
   return (
     <section
+      ref={sectionRef}
       id={anchorId}
       data-block="01 :: BIO_METRICS"
       className="w-full scroll-mt-20 border-t border-border/60 bg-[hsl(var(--surface-band))] py-16 sm:py-20"
@@ -130,7 +139,11 @@ export function DynamicAboutBlock({
 
         {/* Right column: Key metrics + balanced engineering snapshot using real siteSettings */}
         {(displayMetrics.length > 0 || hasSnapshot) && (
-          <Reveal direction="up" delay={0.2} className="lg:col-span-5 flex flex-col gap-4">
+          <m.div
+            style={shouldReduceMotion ? undefined : { y: columnOffsetY }}
+            className="lg:col-span-5"
+          >
+          <Reveal direction="up" delay={0.14} className="flex flex-col gap-4">
             {displayMetrics.length > 0 && (
               <>
                 <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
@@ -154,16 +167,19 @@ export function DynamicAboutBlock({
                       >
                         <div className="flex items-center gap-4">
                           <div className="flex items-center justify-center size-12 rounded-xl bg-primary/10 text-primary border border-primary/25 font-mono text-xl font-bold tabular-nums shrink-0">
-                            {parsed ? (
-                              <CountUp
-                                to={parsed.to}
-                                prefix={parsed.prefix}
-                                suffix={parsed.suffix}
-                                duration={1.6}
-                              />
-                            ) : (
-                              metric.value
-                            )}
+                            <span className="sr-only">{metric.value}</span>
+                            <span aria-hidden="true">
+                              {parsed ? (
+                                <CountUp
+                                  to={parsed.to}
+                                  prefix={parsed.prefix}
+                                  suffix={parsed.suffix}
+                                  duration={1.4}
+                                />
+                              ) : (
+                                metric.value
+                              )}
+                            </span>
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="font-sans text-xs sm:text-sm font-medium text-foreground leading-snug">
@@ -185,11 +201,11 @@ export function DynamicAboutBlock({
             {hasSnapshot && (
               <SpotlightCard
                 spotlightColor="rgba(245, 158, 11, 0.09)"
-                className="p-5 border border-border bg-card transition-colors duration-300 hover:border-primary/40"
+                className="group/snap p-5 border border-border bg-card transition-colors duration-300 hover:border-primary/40"
               >
                 <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.08em] text-muted-foreground mb-4 pb-3 border-b border-border/70">
                   <Compass
-                    className="size-3.5 text-signal"
+                    className="size-3.5 text-signal transition-transform duration-500 ease-out group-hover/snap:rotate-45 motion-reduce:transition-none"
                     aria-hidden="true"
                   />
                   <span>{dict.about.snapshotHeading}</span>
@@ -258,6 +274,7 @@ export function DynamicAboutBlock({
               </SpotlightCard>
             )}
           </Reveal>
+          </m.div>
         )}
       </div>
       </div>

@@ -93,6 +93,7 @@ export function DynamicProjectsBlock({
           {projects.map((project, index) => {
             const summary = cleanSummary(project.summary || '')
             const isSpotlight = index === 0
+            const isUltraWideMockup = Boolean(project.imageUrl?.includes('evengain'))
             const isWideSecondary =
               !isSpotlight &&
               projects.length > 1 &&
@@ -115,7 +116,12 @@ export function DynamicProjectsBlock({
                   >
                     <article className="grid grid-cols-1 lg:grid-cols-12">
                       {/* Visual / Architectural preview */}
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted/40 lg:col-span-7 lg:aspect-auto lg:min-h-[340px]">
+                      <div
+                        className={cn(
+                          'relative aspect-[16/10] w-full overflow-hidden lg:col-span-7 lg:aspect-auto lg:min-h-[340px]',
+                          isUltraWideMockup ? 'bg-[#0C0D11]' : 'bg-muted/40'
+                        )}
+                      >
                         {project.imageUrl ? (
                           <>
                             <Image
@@ -124,27 +130,17 @@ export function DynamicProjectsBlock({
                               fill
                               priority={isSpotlight}
                               sizes="(max-width: 1024px) 100vw, 58vw"
-                              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
+                              className={cn(
+                                'transition-transform duration-700 ease-out motion-reduce:transform-none motion-reduce:transition-none',
+                                isUltraWideMockup
+                                  ? 'object-contain object-center p-2 sm:p-3 group-hover:scale-[1.02]'
+                                  : 'object-cover object-top group-hover:scale-[1.03]'
+                              )}
                             />
                             <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                           </>
                         ) : (
                           <ProjectArchitecturePreview project={project} size="lg" locale={locale} />
-                        )}
-
-                        {project.featured && project.imageUrl && (
-                          <div className="absolute top-3.5 left-3.5 z-10">
-                            <Badge
-                              variant="secondary"
-                              className="gap-1.5 border border-amber-500/30 bg-background/90 text-xs font-medium text-amber-800 shadow-sm backdrop-blur-md dark:bg-[#090D14]/85 dark:text-amber-300"
-                            >
-                              <span
-                                className="size-1.5 rounded-full bg-signal"
-                                aria-hidden="true"
-                              />
-                              {dict.projects.featuredBadge}
-                            </Badge>
-                          </div>
                         )}
                       </div>
 
@@ -157,7 +153,7 @@ export function DynamicProjectsBlock({
                                 ? dict.projects.spotlightLabel
                                 : dict.projects.secondaryFeaturedLabel}
                             </span>
-                            {project.featured && !project.imageUrl && (
+                            {project.featured && (
                               <Badge
                                 variant="secondary"
                                 className="shrink-0 gap-1.5 border border-amber-500/30 bg-amber-500/10 text-xs font-medium text-amber-800 dark:text-amber-300"
@@ -209,11 +205,11 @@ export function DynamicProjectsBlock({
                                 rel="noreferrer noopener"
                                 className={cn(
                                   buttonVariants({ variant: 'default', size: 'sm' }),
-                                  'gap-1.5 text-xs font-medium'
+                                  'group/link gap-1.5 text-xs font-medium'
                                 )}
                                 aria-label={`${dict.projects.openDemoLabel} ${project.title}`}
                               >
-                                <ExternalLink className="size-3.5" aria-hidden="true" />
+                                <ExternalLink className="size-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 motion-reduce:transform-none" aria-hidden="true" />
                                 <span>{dict.projects.demo}</span>
                               </Link>
                             )}
@@ -263,12 +259,17 @@ export function DynamicProjectsBlock({
                   spotlightColor="rgba(59, 130, 246, 0.11)"
                   className={cn(
                     'group h-full rounded-xl border border-border/80 bg-card/90 backdrop-blur-sm',
-                    'transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/45',
+                    'transition-colors duration-300 ease-out hover:border-primary/45',
                     '[&>div:last-child]:flex [&>div:last-child]:h-full [&>div:last-child]:flex-col'
                   )}
                 >
-                  <article className="flex h-full flex-col">
-                    <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border/60 bg-muted/40">
+                  <article className="flex h-full flex-col transition-transform duration-300 ease-out group-hover:-translate-y-0.5 motion-reduce:transform-none">
+                    <div
+                      className={cn(
+                        'relative aspect-[16/10] w-full overflow-hidden border-b border-border/60',
+                        isUltraWideMockup ? 'bg-[#0C0D11]' : 'bg-muted/40'
+                      )}
+                    >
                       {project.imageUrl ? (
                         <>
                           <Image
@@ -280,7 +281,12 @@ export function DynamicProjectsBlock({
                                 ? '(max-width: 1024px) 100vw, 42vw'
                                 : '(max-width: 1024px) 100vw, 58vw'
                             }
-                            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transform-none motion-reduce:transition-none"
+                            className={cn(
+                              'transition-transform duration-700 ease-out motion-reduce:transform-none motion-reduce:transition-none',
+                              isUltraWideMockup
+                                ? 'object-contain object-center p-2 sm:p-2.5 group-hover:scale-[1.02]'
+                                : 'object-cover object-top group-hover:scale-[1.04]'
+                            )}
                           />
                           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                         </>
@@ -291,21 +297,6 @@ export function DynamicProjectsBlock({
                           locale={locale}
                         />
                       )}
-
-                      {project.featured && project.imageUrl && (
-                        <div className="absolute top-3 right-3 z-10">
-                          <Badge
-                            variant="secondary"
-                            className="gap-1.5 border border-amber-500/30 bg-background/90 text-xs font-medium text-amber-800 shadow-sm backdrop-blur-md dark:bg-[#090D14]/85 dark:text-amber-300"
-                          >
-                            <span
-                              className="size-1.5 rounded-full bg-signal"
-                              aria-hidden="true"
-                            />
-                            {dict.projects.featuredBadge}
-                          </Badge>
-                        </div>
-                      )}
                     </div>
 
                     <div className="flex flex-1 flex-col p-6">
@@ -314,7 +305,7 @@ export function DynamicProjectsBlock({
                           <h3 className="text-xl font-display font-bold tracking-[-0.03em] text-foreground transition-colors duration-200 group-hover:text-primary">
                             {project.title}
                           </h3>
-                          {project.featured && !project.imageUrl && (
+                          {project.featured && (
                             <Badge
                               variant="secondary"
                               className="shrink-0 mt-0.5 gap-1.5 border border-amber-500/30 bg-amber-500/10 text-[11px] font-medium text-amber-800 dark:text-amber-300"
@@ -365,11 +356,11 @@ export function DynamicProjectsBlock({
                               rel="noreferrer noopener"
                               className={cn(
                                 buttonVariants({ variant: 'default', size: 'sm' }),
-                                'gap-1.5 text-xs font-medium'
+                                'group/link gap-1.5 text-xs font-medium'
                               )}
                               aria-label={`${dict.projects.openDemoLabel} ${project.title}`}
                             >
-                              <ExternalLink className="size-3.5" aria-hidden="true" />
+                              <ExternalLink className="size-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 motion-reduce:transform-none" aria-hidden="true" />
                               <span>{dict.projects.demo}</span>
                             </Link>
                           )}

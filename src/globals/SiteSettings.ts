@@ -104,6 +104,24 @@ export const SiteSettings: GlobalConfig = {
               label: 'Skills destacadas en Hero',
             },
             {
+              name: 'heroFunCaptions',
+              type: 'array',
+              label: 'Frases aleatorias del retrato (Hero)',
+              localized: true,
+              admin: {
+                description:
+                  'Chistes, juegos de palabras o curiosidades que aparecen al azar debajo de tu foto en el Hero (traducible ES / EN).',
+              },
+              fields: [
+                {
+                  name: 'text',
+                  type: 'text',
+                  label: 'Frase',
+                  required: true,
+                },
+              ],
+            },
+            {
               name: 'aboutTitle',
               type: 'text',
               label: 'Título de sección Sobre Mí',

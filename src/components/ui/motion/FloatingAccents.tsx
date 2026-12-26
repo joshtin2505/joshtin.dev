@@ -1,13 +1,15 @@
 'use client'
 
 import * as React from 'react'
-import { m, useReducedMotion } from 'motion/react'
+import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { cn } from '@/lib/utils'
+import type { Locale } from '@/lib/payload/queries'
 
 interface FloatingAccentsProps {
   children: React.ReactNode
   skills?: string[]
-  roleLabel?: string
+  captions?: string[]
+  locale?: Locale
   className?: string
 }
 
@@ -19,19 +21,62 @@ interface ChipConfig {
   delay: number
 }
 
+const DEFAULT_CAPTIONS: Record<Locale, string[]> = {
+  es: [
+    'En mi máquina sí compila.',
+    'Café → código → producción.',
+    'Ctrl+K es mi atajo favorito.',
+    'Automatizo lo repetitivo.',
+  ],
+  en: [
+    'Works on my machine.',
+    'Coffee → code → production.',
+    'Ctrl+K is my favorite shortcut.',
+    'Automating the boring parts.',
+  ],
+}
+
 export function FloatingAccents({
   children,
   skills = [],
-  roleLabel,
+  captions,
+  locale = 'es',
   className,
 }: FloatingAccentsProps) {
   const shouldReduceMotion = useReducedMotion()
 
+  const pool = React.useMemo(() => {
+    const cleaned = (captions || []).map((c) => c.trim()).filter(Boolean)
+    return cleaned.length > 0 ? cleaned : DEFAULT_CAPTIONS[locale]
+  }, [captions, locale])
+
+  // Hydration-safe: deterministic on SSR, randomized after mount
+  const [captionIndex, setCaptionIndex] = React.useState(0)
+
+  React.useEffect(() => {
+    if (pool.length <= 1) {
+      setCaptionIndex(0)
+      return
+    }
+    setCaptionIndex(Math.floor(Math.random() * pool.length))
+  }, [pool])
+
+  const activeCaption = pool[captionIndex] || pool[0] || ''
+
+  const handleCycleCaption = () => {
+    if (pool.length <= 1) return
+    setCaptionIndex((prev) => {
+      let next = prev
+      while (next === prev) {
+        next = Math.floor(Math.random() * pool.length)
+      }
+      return next
+    })
+  }
+
   const chips = React.useMemo<ChipConfig[]>(() => {
     const items: ChipConfig[] = []
-    const uniqueSkills = Array.from(
-      new Set(skills.map((s) => s.trim()).filter(Boolean))
-    )
+    const uniqueSkills = Array.from(new Set(skills.map((s) => s.trim()).filter(Boolean)))
 
     if (uniqueSkills[0]) {
       items.push({
@@ -53,18 +98,13 @@ export function FloatingAccents({
       })
     }
 
-    if (roleLabel && roleLabel.trim()) {
-      items.push({
-        label: roleLabel.trim(),
-        className: 'hidden sm:inline-flex top-[calc(100%+10px)] left-3',
-        dotClass: 'bg-primary',
-        duration: 7,
-        delay: 1.5,
-      })
-    }
-
     return items
-  }, [skills, roleLabel])
+  }, [skills])
+
+  const cycleAriaLabel =
+    locale === 'en'
+      ? `${activeCaption} — Show another random note`
+      : `${activeCaption} — Ver otra frase aleatoria`
 
   return (
     <div className={cn('relative shrink-0', className)}>
@@ -79,9 +119,7 @@ export function FloatingAccents({
           className="h-full w-full will-change-transform opacity-75 dark:opacity-65"
           animate={shouldReduceMotion ? undefined : { rotate: 360 }}
           transition={
-            shouldReduceMotion
-              ? undefined
-              : { duration: 64, ease: 'linear', repeat: Infinity }
+            shouldReduceMotion ? undefined : { duration: 64, ease: 'linear', repeat: Infinity }
           }
         >
           <circle
@@ -93,12 +131,7 @@ export function FloatingAccents({
             strokeDasharray="4 10"
             className="text-primary/30"
           />
-          <circle
-            cx="160"
-            cy="12"
-            r="2.8"
-            className="fill-primary/70"
-          />
+          <circle cx="160" cy="12" r="2.8" className="fill-primary/70" />
         </m.svg>
 
         <m.svg
@@ -107,9 +140,7 @@ export function FloatingAccents({
           className="absolute inset-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] will-change-transform opacity-60 dark:opacity-50"
           animate={shouldReduceMotion ? undefined : { rotate: -360 }}
           transition={
-            shouldReduceMotion
-              ? undefined
-              : { duration: 88, ease: 'linear', repeat: Infinity }
+            shouldReduceMotion ? undefined : { duration: 88, ease: 'linear', repeat: Infinity }
           }
         >
           <circle
@@ -120,19 +151,14 @@ export function FloatingAccents({
             strokeWidth="0.6"
             className="text-border"
           />
-          <circle
-            cx="312"
-            cy="160"
-            r="2.2"
-            className="fill-signal/75"
-          />
+          <circle cx="312" cy="160" r="2.2" className="fill-signal/75" />
         </m.svg>
       </div>
 
       {/* Main avatar card */}
       <div className="relative z-10">{children}</div>
 
-      {/* Subtle translucent architectural micro-chips positioned outside portrait axis */}
+      {/* Subtle translucent skill micro-chips positioned outside portrait axis */}
       {chips.map((chip, idx) => (
         <m.span
           key={`${chip.label}-${idx}`}
@@ -157,6 +183,42 @@ export function FloatingAccents({
           <span>{chip.label}</span>
         </m.span>
       ))}
+
+      {/* Randomized CMS caption underneath the portrait */}
+      {activeCaption && (
+        <div className="mt-3 flex justify-center sm:justify-start sm:pl-1">
+          <m.button
+            type="button"
+            onClick={handleCycleCaption}
+            title={locale === 'en' ? 'Click for another note' : 'Clic para ver otra frase'}
+            aria-label={cycleAriaLabel}
+            animate={shouldReduceMotion ? undefined : { y: [0, -3, 0] }}
+            transition={
+              shouldReduceMotion
+                ? undefined
+                : { duration: 6.4, repeat: Infinity, ease: 'easeInOut' }
+            }
+            className="group relative z-20 inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-full border border-border/80 bg-card/90 px-3 py-1 text-[11px] font-mono font-medium text-muted-foreground shadow-sm backdrop-blur-md transition-colors duration-200 hover:border-primary/45 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+          >
+            <span
+              className="size-1.5 rounded-full bg-signal shrink-0 transition-transform duration-200 group-hover:scale-125"
+              aria-hidden="true"
+            />
+            <AnimatePresence mode="wait" initial={false}>
+              <m.span
+                key={`${locale}-${captionIndex}`}
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={{ duration: shouldReduceMotion ? 0.1 : 0.16, ease: [0.16, 1, 0.3, 1] }}
+                className="text-center leading-snug max-w-[256px]"
+              >
+                {activeCaption}
+              </m.span>
+            </AnimatePresence>
+          </m.button>
+        </div>
+      )}
     </div>
   )
 }

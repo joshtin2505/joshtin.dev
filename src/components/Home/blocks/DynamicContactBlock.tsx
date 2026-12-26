@@ -3,10 +3,10 @@
 import React from 'react'
 import Link from 'next/link'
 import { ArrowUpRight, Check, Copy, MapPin, Send } from 'lucide-react'
-import { useReducedMotion } from 'motion/react'
+import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { Magnetic } from '@/components/ui/motion'
+import { AmbientParticles } from '@/components/ui/motion/AmbientParticles'
 import { SOCIAL_ICONS } from '@/lib/SocialIcons'
 import { getDictionary } from '@/lib/i18n/dictionary'
 import { cn } from '@/lib/utils'
@@ -129,6 +129,9 @@ export function DynamicContactBlock({
       className="max-w-5xl mx-auto px-4 py-16 scroll-mt-20 border-t border-border/50"
     >
       <div className="relative overflow-hidden rounded-xl border border-slate-800 bg-[#0C1219] text-slate-100 p-7 sm:p-10 lg:p-12 transition-colors duration-300 hover:border-slate-700 dark:border-slate-700/80 dark:bg-[#101827] dark:hover:border-slate-600">
+        {/* Echo Hero's live constellation quietly inside the closing dark card */}
+        <AmbientParticles className="z-0 opacity-55" />
+
         {/* Subtle technical cobalt & amber washes */}
         <div
           className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-blue-500/12 blur-[90px]"
@@ -160,45 +163,61 @@ export function DynamicContactBlock({
             </div>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Magnetic strength={0.2}>
-                <Link
-                  href={`mailto:${displayEmail}`}
-                  className={cn(
-                    buttonVariants({ size: 'default' }),
-                    'gap-2 bg-white text-[#0C1219] hover:bg-slate-100 font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0C1219] dark:focus-visible:ring-offset-[#101827]'
-                  )}
-                  aria-label={`${dict.contact.emailCta} — ${dict.contact.sendDirectLabel} ${displayEmail}`}
-                >
-                  <Send className="size-4" aria-hidden="true" />
-                  <span>{dict.contact.emailCta}</span>
-                </Link>
-              </Magnetic>
+              <Link
+                href={`mailto:${displayEmail}`}
+                className={cn(
+                  buttonVariants({ size: 'default' }),
+                  'group/send gap-2 bg-white text-[#0C1219] hover:bg-slate-100 font-medium transition-all duration-200 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0C1219] dark:focus-visible:ring-offset-[#101827]'
+                )}
+                aria-label={`${dict.contact.emailCta} — ${dict.contact.sendDirectLabel} ${displayEmail}`}
+              >
+                <Send className="size-4 transition-transform duration-200 group-hover/send:translate-x-0.5 group-hover/send:-translate-y-0.5 motion-reduce:transform-none" aria-hidden="true" />
+                <span>{dict.contact.emailCta}</span>
+              </Link>
 
-              <Magnetic strength={0.2}>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleCopyEmail}
-                  className={cn(
-                    'gap-2 font-medium transition-colors duration-200 border focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0C1219] dark:focus-visible:ring-offset-[#101827]',
-                    copied
-                      ? 'border-amber-400/50 bg-amber-400/15 text-amber-200 hover:bg-amber-400/20 hover:text-amber-100'
-                      : 'border-white/20 bg-white/5 text-white hover:border-white/30 hover:bg-white/10 hover:text-white'
-                  )}
-                  aria-label={
-                    copied
-                      ? dict.contact.copiedAnnouncement
-                      : `${dict.contact.copyEmailAria} ${displayEmail}`
-                  }
-                >
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleCopyEmail}
+                className={cn(
+                  'gap-2 font-medium transition-colors duration-200 border focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0C1219] dark:focus-visible:ring-offset-[#101827]',
+                  copied
+                    ? 'border-amber-400/50 bg-amber-400/15 text-amber-200 hover:bg-amber-400/20 hover:text-amber-100'
+                    : 'border-white/20 bg-white/5 text-white hover:border-white/30 hover:bg-white/10 hover:text-white'
+                )}
+                aria-label={
+                  copied
+                    ? dict.contact.copiedAnnouncement
+                    : `${dict.contact.copyEmailAria} ${displayEmail}`
+                }
+              >
+                <AnimatePresence mode="wait" initial={false}>
                   {copied ? (
-                    <Check className="size-4" aria-hidden="true" />
+                    <m.span
+                      key="check"
+                      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
+                      transition={{ duration: 0.14 }}
+                      className="inline-flex"
+                    >
+                      <Check className="size-4" aria-hidden="true" />
+                    </m.span>
                   ) : (
-                    <Copy className="size-4" aria-hidden="true" />
+                    <m.span
+                      key="copy"
+                      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
+                      transition={{ duration: 0.14 }}
+                      className="inline-flex"
+                    >
+                      <Copy className="size-4" aria-hidden="true" />
+                    </m.span>
                   )}
-                  <span>{copied ? dict.contact.emailCopied : dict.contact.copyEmail}</span>
-                </Button>
-              </Magnetic>
+                </AnimatePresence>
+                <span>{copied ? dict.contact.emailCopied : dict.contact.copyEmail}</span>
+              </Button>
             </div>
           </div>
 
@@ -251,11 +270,11 @@ export function DynamicContactBlock({
                         target="_blank"
                         rel="noreferrer noopener"
                         aria-label={`${dict.hero.visitProfileLabel} ${network}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 font-mono text-xs font-medium text-slate-100 transition-colors hover:border-blue-400/60 hover:bg-blue-400/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0C1219] dark:focus-visible:ring-offset-[#101827]"
+                        className="group/soc inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 font-mono text-xs font-medium text-slate-100 transition-colors hover:border-blue-400/60 hover:bg-blue-400/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0C1219] dark:focus-visible:ring-offset-[#101827]"
                       >
                         {Icon && <Icon className="size-3.5" aria-hidden="true" />}
                         <span>{network}</span>
-                        <ArrowUpRight className="size-3 opacity-80" aria-hidden="true" />
+                        <ArrowUpRight className="size-3 opacity-80 transition-transform duration-200 group-hover/soc:translate-x-0.5 group-hover/soc:-translate-y-0.5 motion-reduce:transform-none" aria-hidden="true" />
                       </Link>
                     )
                   })}

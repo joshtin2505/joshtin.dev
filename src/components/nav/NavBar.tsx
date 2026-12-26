@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { m, useReducedMotion } from 'motion/react'
+import { m, useReducedMotion, useScroll, useSpring } from 'motion/react'
 import { AlignJustifyIcon, SearchIcon } from 'lucide-react'
 import Logo from '../logo/Logo'
 import { ModeToggle } from '../Theme/ModeToggle'
@@ -57,6 +57,12 @@ function deriveNavId(href: string, label: string): { id: string; isSection: bool
 function NavBar({ locale = 'es', navLinks }: NavBarProps) {
   const pathname = usePathname()
   const shouldReduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll()
+  const readingScaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  })
   const [isMac, setIsMac] = useState(false)
   const [activeId, setActiveId] = useState<string>('')
 
@@ -282,6 +288,14 @@ function NavBar({ locale = 'es', navLinks }: NavBarProps) {
           </div>
         </div>
       </nav>
+      {/* Subtle 2px scroll-linked reading progress indicator */}
+      {!shouldReduceMotion && (
+        <m.div
+          aria-hidden="true"
+          style={{ scaleX: readingScaleX }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-primary via-blue-400 to-signal"
+        />
+      )}
     </header>
   )
 }

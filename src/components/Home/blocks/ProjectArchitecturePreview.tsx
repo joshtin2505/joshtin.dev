@@ -244,10 +244,24 @@ export function ProjectArchitecturePreview({
             strokeWidth="1.2"
           />
           <path
+            d="M 52 58 H 180 L 210 88 H 348"
+            className="animate-signal-flow stroke-primary/80 dark:stroke-primary/90"
+            strokeWidth="1.5"
+            strokeDasharray="10 54"
+            strokeLinecap="round"
+          />
+          <path
             d="M 76 168 H 196 L 228 134 H 342"
             className="stroke-amber-600/30 dark:stroke-amber-400/28"
             strokeWidth="1.2"
             strokeDasharray="4 4"
+          />
+          <path
+            d="M 76 168 H 196 L 228 134 H 342"
+            className="animate-signal-flow-reverse stroke-signal/85"
+            strokeWidth="1.5"
+            strokeDasharray="8 56"
+            strokeLinecap="round"
           />
           <line
             x1="200"

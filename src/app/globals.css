@@ -458,10 +458,39 @@ html.dark[data-blueprint='true'] section[data-block]::after {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee-left,
-  .animate-marquee-right {
+  .animate-marquee-right,
+  .animate-signal-flow,
+  .animate-signal-flow-reverse {
     animation: none;
     transform: none;
   }
+}
+
+/* Smooth GPU architectural signal flow for ProjectArchitecturePreview SVGs */
+@keyframes signal-flow {
+  0% {
+    stroke-dashoffset: 64;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes signal-flow-reverse {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 64;
+  }
+}
+
+.animate-signal-flow {
+  animation: signal-flow 3.6s linear infinite;
+}
+
+.animate-signal-flow-reverse {
+  animation: signal-flow-reverse 4.4s linear infinite;
 }
 
 /* Clean 1-page A4 ATS print stylesheet (forces pure white ink-safe output even in Dark Mode) */

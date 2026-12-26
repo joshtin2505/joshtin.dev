@@ -46,3 +46,6 @@ __pycache__/
 
 # pnpm local store
 .pnpm-store/
+
+# local agent workspace config
+.codex/

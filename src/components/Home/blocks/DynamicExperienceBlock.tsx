@@ -156,20 +156,28 @@ export function DynamicExperienceBlock({
             const isParallelCurrent = item.isCurrent && index !== firstCurrentIndex
 
             return (
-              <article
+              <m.article
                 key={item.id}
-                className="group relative grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 pb-8 border-b border-border/60 last:border-b-0 last:pb-0"
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{
+                  duration: shouldReduceMotion ? 0.16 : 0.42,
+                  delay: shouldReduceMotion ? 0 : Math.min(index * 0.05, 0.2),
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="group relative grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 rounded-xl px-3 -mx-3 py-4 pb-8 border-b border-border/60 transition-colors duration-200 hover:bg-primary/[0.03] focus-within:bg-primary/[0.03] last:border-b-0 last:pb-2"
               >
                 {/* Timeline node */}
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'absolute -left-7 md:-left-10 top-1.5 ml-[2px] size-3 rounded-full border-2 border-background transition-all duration-300',
+                    'absolute -left-4 md:-left-7 top-5 ml-[2px] size-3 rounded-full border-2 border-background transition-all duration-300',
                     item.isCurrent
                       ? isParallelCurrent
-                        ? 'bg-signal ring-4 ring-amber-500/20'
-                        : 'bg-primary ring-4 ring-primary/20'
-                      : 'bg-muted-foreground/40 group-hover:bg-primary group-hover:ring-4 group-hover:ring-primary/15 group-focus-within:bg-primary group-focus-within:ring-4 group-focus-within:ring-primary/15'
+                        ? 'bg-signal ring-4 ring-amber-500/20 group-hover:scale-125 group-focus-within:scale-125'
+                        : 'bg-primary ring-4 ring-primary/20 group-hover:scale-125 group-focus-within:scale-125'
+                      : 'bg-muted-foreground/40 group-hover:scale-125 group-hover:bg-primary group-hover:ring-4 group-hover:ring-primary/15 group-focus-within:scale-125 group-focus-within:bg-primary group-focus-within:ring-4 group-focus-within:ring-primary/15'
                   )}
                 />
 
@@ -273,7 +281,7 @@ export function DynamicExperienceBlock({
                     </ul>
                   )}
                 </div>
-              </article>
+              </m.article>
             )
           })}
         </div>

@@ -2,7 +2,7 @@
   "basics": {
     "name": "Justin Castro Perez",
     "label": "Software Developer (Frontend - Backend)",
-    "image": "https://lh3.googleusercontent.com/a/ACg8ocJ5sbxVO7ITlL9y5XCPJtk5LgLV_pTHKLpsXqzL341QUqKKPJuwXQ=s396-c-no",
+    "image": "/media/Avatar.jpg",
     "email": "justincastro2505@gmail.com",
     "phone": "",
     "url": "https://joshtin.tech",
@@ -332,8 +332,8 @@
       "description": "Librería y herramienta de CLI diseñada para automatizar y acelerar la creación estructurada de carpetas y archivos en proyectos de software.",
       "highlights": ["Open Source", "NPM Package", "CLI Tool", "TypeScript"],
       "tecnolgies": ["TypeScript", "Node.js"],
-      "img": ["https://bcfiles.joshtin.me/ogImg.png"],
-      "url": "https://bcfiles.joshtin.me/",
+      "img": [],
+      "url": null,
       "repoUrl": "https://github.com/joshtin2505/bc-files"
     },
     {

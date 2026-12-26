@@ -2,7 +2,7 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { m, useReducedMotion } from 'motion/react'
+import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import {
   ArrowUpRight,
   ChevronDown,
@@ -490,10 +490,18 @@ export function DynamicTechStackBlock({
       {/* Live Connection Panel */}
       <div
         aria-live="polite"
-        className="mt-5 rounded-xl border border-border/80 bg-card/90 p-5 sm:p-6 backdrop-blur-sm"
+        className="mt-5 min-h-[104px] rounded-xl border border-border/80 bg-card/90 p-5 sm:p-6 backdrop-blur-sm transition-colors duration-200 hover:border-primary/35"
       >
+        <AnimatePresence mode="wait" initial={false}>
         {activeSkill ? (
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <m.div
+            key={activeSkill.id}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={{ duration: shouldReduceMotion ? 0.1 : 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
+          >
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <Layers className="size-4 text-primary" aria-hidden="true" />
@@ -553,10 +561,11 @@ export function DynamicTechStackBlock({
                 </Link>
               )}
             </div>
-          </div>
+          </m.div>
         ) : (
           <p className="font-sans text-sm text-muted-foreground">{dict.stack.selectPrompt}</p>
         )}
+        </AnimatePresence>
       </div>
       </div>
     </section>

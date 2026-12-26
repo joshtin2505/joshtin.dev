@@ -211,21 +211,20 @@ const ES_DICTIONARY: UiDictionary = {
     floatingBadgeRole: 'Fullstack · ES / EN',
   },
   about: {
-    defaultTitle: 'Sobre Mí & Trayectoria',
-    defaultSubtitle: 'Ingeniería web enfocada en rendimiento, accesibilidad y producto real.',
+    defaultTitle: 'Sobre Mí',
+    defaultSubtitle: 'Desarrollo web, modernización y automatización con enfoque en producto.',
     metricsHeading: 'Cifras destacadas',
     snapshotHeading: 'Perfil técnico',
-    snapshotFocusLabel: 'Especialidad',
+    snapshotFocusLabel: 'Enfoque',
     snapshotLocationLabel: 'Ubicación',
     snapshotStatusLabel: 'Estado',
-    snapshotStackLabel: 'Stack principal',
+    snapshotStackLabel: 'Herramientas base',
     fallbackBio:
-      'Desarrollador de software enfocado en crear soluciones escalables, accesibles y con una experiencia de usuario sólida, combinando rigor de ingeniería con atención al detalle.',
+      'Ingeniero de software orientado a producto: aplicaciones web, modernización de sistemas y automatización con IA.',
   },
   projects: {
-    defaultTitle: 'Proyectos Destacados',
-    defaultSubtitle:
-      'Selección de aplicaciones web, herramientas y productos desarrollados con foco en rendimiento, escalabilidad y experiencia de usuario.',
+    defaultTitle: 'Proyectos',
+    defaultSubtitle: 'Productos propios, herramientas open source y sistemas en producción.',
     spotlightLabel: 'Proyecto principal',
     secondaryFeaturedLabel: 'Selección destacada',
     featuredBadge: 'Destacado',
@@ -245,9 +244,8 @@ const ES_DICTIONARY: UiDictionary = {
     viewDetailsLabel: 'Ver ficha detallada de',
   },
   experience: {
-    defaultTitle: 'Experiencia Laboral',
-    defaultSubtitle:
-      'Impacto en desarrollo de software, arquitectura de interfaces escalables y consultoría tecnológica.',
+    defaultTitle: 'Experiencia',
+    defaultSubtitle: 'Desarrollo web, migraciones empresariales y consultoría tecnológica.',
     present: 'Presente',
     current: 'Actual',
     parallelCurrent: 'En paralelo · Actual',
@@ -256,8 +254,7 @@ const ES_DICTIONARY: UiDictionary = {
   },
   stack: {
     defaultTitle: 'Stack & Herramientas',
-    defaultSubtitle:
-      'Tecnologías y herramientas que utilizo en producción para diseñar, construir y desplegar software confiable.',
+    defaultSubtitle: 'Tecnologías que uso a diario para construir, migrar y automatizar.',
     all: 'Todas',
     viewAll: (n) => `Ver todo el stack (${n})`,
     collapse: 'Compactar vista',
@@ -289,9 +286,8 @@ const ES_DICTIONARY: UiDictionary = {
     filterAriaLabel: 'Filtrar tecnologías por categoría',
   },
   blog: {
-    defaultTitle: 'Artículos y Notas Técnicas',
-    defaultSubtitle:
-      'Aprendizajes reales sobre ingeniería frontend, Next.js, Payload CMS y automatización con agentes de IA.',
+    defaultTitle: 'Notas Técnicas',
+    defaultSubtitle: 'Apuntes sobre ingeniería de software, migraciones y flujos con IA.',
     viewAll: 'Ver todos',
     readArticle: 'Leer artículo',
     readFullArticle: 'Leer artículo completo',
@@ -421,21 +417,20 @@ const EN_DICTIONARY: UiDictionary = {
     floatingBadgeRole: 'Fullstack · ES / EN',
   },
   about: {
-    defaultTitle: 'About & Trajectory',
-    defaultSubtitle: 'Web engineering focused on performance, accessibility, and real product delivery.',
+    defaultTitle: 'About',
+    defaultSubtitle: 'Product engineering, system modernization, and practical automation.',
     metricsHeading: 'Key highlights',
     snapshotHeading: 'Engineering snapshot',
     snapshotFocusLabel: 'Focus',
     snapshotLocationLabel: 'Location',
     snapshotStatusLabel: 'Status',
-    snapshotStackLabel: 'Core stack',
+    snapshotStackLabel: 'Core tools',
     fallbackBio:
-      'Software developer focused on building scalable, accessible products with crisp user experiences, blending engineering rigor with attention to detail.',
+      'Software engineer building web products, modernizing legacy systems, and automating workflows with AI.',
   },
   projects: {
-    defaultTitle: 'Featured Projects',
-    defaultSubtitle:
-      'Selected web applications, developer tools, and products crafted with focus on performance, scalability, and user experience.',
+    defaultTitle: 'Projects',
+    defaultSubtitle: 'Personal products, open-source tools, and production systems.',
     spotlightLabel: 'Featured project',
     secondaryFeaturedLabel: 'Selected build',
     featuredBadge: 'Featured',
@@ -455,9 +450,8 @@ const EN_DICTIONARY: UiDictionary = {
     viewDetailsLabel: 'Inspect details for',
   },
   experience: {
-    defaultTitle: 'Work Experience',
-    defaultSubtitle:
-      'Impact across software engineering, scalable interface architecture, and technical consulting.',
+    defaultTitle: 'Experience',
+    defaultSubtitle: 'Web development, enterprise migrations, and technical consulting.',
     present: 'Present',
     current: 'Current',
     parallelCurrent: 'Parallel · Current',
@@ -466,8 +460,7 @@ const EN_DICTIONARY: UiDictionary = {
   },
   stack: {
     defaultTitle: 'Stack & Tools',
-    defaultSubtitle:
-      'Technologies and tooling I actively use in production to design, build, and ship reliable software.',
+    defaultSubtitle: 'Technologies I use to build, migrate, and automate software.',
     all: 'All',
     viewAll: (n) => `View full stack (${n})`,
     collapse: 'Collapse view',
@@ -497,9 +490,8 @@ const EN_DICTIONARY: UiDictionary = {
     filterAriaLabel: 'Filter technologies by category',
   },
   blog: {
-    defaultTitle: 'Articles & Technical Notes',
-    defaultSubtitle:
-      'Lessons learned across frontend engineering, Next.js, Payload CMS, and AI-assisted workflows.',
+    defaultTitle: 'Technical Notes',
+    defaultSubtitle: 'Short notes on software engineering, migrations, and AI workflows.',
     viewAll: 'View all',
     readArticle: 'Read article',
     readFullArticle: 'Read full article',

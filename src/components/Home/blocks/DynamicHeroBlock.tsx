@@ -36,43 +36,18 @@ interface DynamicHeroBlockProps {
   siteSettings?: SiteSettingsData
 }
 
-function parseJobTitle(raw: string): { role: string; specialty: string | null } {
+function formatUnifiedRole(raw: string): string {
   const trimmed = raw.trim()
-  if (!trimmed) return { role: '', specialty: null }
+  if (!trimmed) return ''
 
-  if (trimmed.includes('|')) {
-    const parts = trimmed
-      .split('|')
-      .map((p) => p.trim())
-      .filter(Boolean)
-    return {
-      role: parts[0] || trimmed,
-      specialty: parts.length > 1 ? parts.slice(1).join(' · ') : null,
-    }
-  }
-
-  const bracketMatch = trimmed.match(/^(.*?)\s*\[([^\]]+)\]\s*(.*)$/)
-  if (bracketMatch) {
-    const role = [bracketMatch[1], bracketMatch[3]]
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .join(' ')
-    const specialty = bracketMatch[2].trim()
-    return {
-      role: role || trimmed,
-      specialty: specialty || null,
-    }
-  }
-
-  const parenMatch = trimmed.match(/^(.*?)\s*\(([^)]+)\)\s*$/)
-  if (parenMatch) {
-    return {
-      role: parenMatch[1].trim() || trimmed,
-      specialty: parenMatch[2].trim() || null,
-    }
-  }
-
-  return { role: trimmed, specialty: null }
+  return trimmed
+    .replace(/\s*\|\s*/g, ' · ')
+    .replace(/\s*\[([^\]]+)\]\s*/g, (_match, inner: string) => {
+      const cleaned = inner.trim().replace(/\s*-\s*/g, ' & ')
+      return cleaned ? ` (${cleaned})` : ''
+    })
+    .replace(/\s{2,}/g, ' ')
+    .trim()
 }
 
 function formatCartagenaTime(locale: Locale): string {
@@ -100,18 +75,24 @@ export function DynamicHeroBlock({
   const email = settings?.email || profile?.email || 'justin.castro.p@gmail.com'
   const socialLinks = settings?.socialLinks || profile?.socialLinks || []
 
-  // Safely resolve avatarUrl (avoid assigning PDF files)
+  // Safely resolve avatarUrl (prefer static /media/ or external https:// over /api/media/file/)
   let resolvedAvatarUrl =
     settings?.avatarUrl ||
     profile?.avatarUrl ||
-    'https://lh3.googleusercontent.com/a/ACg8ocJ5sbxVO7ITlL9y5XCPJtk5LgLV_pTHKLpsXqzL341QUqKKPJuwXQ=s396-c-no'
+    '/media/Avatar.jpg'
+  if (resolvedAvatarUrl.startsWith('/api/media/file/')) {
+    const filename = resolvedAvatarUrl.slice('/api/media/file/'.length).split('?')[0]
+    if (filename) resolvedAvatarUrl = `/media/${filename}`
+  }
   const rawMedia = settings as unknown as { avatar?: { filename?: string; url?: string } }
   const rawAvatar = rawMedia?.avatar
   if (rawAvatar && typeof rawAvatar === 'object') {
-    if (rawAvatar.url) {
+    if (rawAvatar.url && /^https?:\/\//i.test(rawAvatar.url)) {
       resolvedAvatarUrl = rawAvatar.url
     } else if (rawAvatar.filename) {
       resolvedAvatarUrl = `/media/${rawAvatar.filename}`
+    } else if (rawAvatar.url) {
+      resolvedAvatarUrl = rawAvatar.url
     }
   }
 
@@ -125,10 +106,7 @@ export function DynamicHeroBlock({
         ? dict.hero.availabilityFreelance
         : dict.hero.availabilityEmployed
 
-  const rawGreeting = block.greeting || dict.hero.defaultGreeting
-  const cleanGreeting = rawGreeting.replace(/^\d+\s*\/\/\s*/, '').trim() || dict.hero.defaultGreeting
-
-  const { role, specialty } = React.useMemo(() => parseJobTitle(jobTitle), [jobTitle])
+  const unifiedRole = React.useMemo(() => formatUnifiedRole(jobTitle), [jobTitle])
 
   // Local clock initialized only inside useEffect to avoid hydration mismatches
   const [localTime, setLocalTime] = React.useState<string | null>(null)
@@ -257,51 +235,26 @@ export function DynamicHeroBlock({
       <div className="max-w-5xl mx-auto px-4 relative z-10">
         <div className="flex flex-col-reverse md:flex-row items-center md:items-start justify-between gap-10 md:gap-12">
           <div className="flex flex-col items-center md:items-start text-center md:text-left max-w-2xl min-w-0">
-            {/* Eyebrow & availability badge */}
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 sm:gap-3 mb-5">
-              <span className="text-xs font-mono text-muted-foreground uppercase tracking-[0.14em]">
-                {cleanGreeting}
-              </span>
-
-              {block.showAvailabilityBadge !== false && (
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30">
-                  <span
-                    className={cn(
-                      'size-2 rounded-full bg-signal shrink-0',
-                      !shouldReduceMotion && 'animate-pulse'
-                    )}
-                    aria-hidden="true"
-                  />
-                  <span>{availabilityText}</span>
-                </div>
-              )}
-            </div>
-
-            {/* Primary heading with single-run accessible TextScramble in Bricolage Grotesque */}
+            {/* Primary heading opens the Hero directly with single-run accessible TextScramble */}
             <h1 className="text-4xl sm:text-5xl lg:text-[4rem] font-bold tracking-[-0.035em] leading-[1.03] text-foreground font-display text-balance">
               <TextScramble text={fullName} />
             </h1>
 
-            {/* Balanced role and specialty */}
-            <div className="mt-4 flex flex-col sm:flex-row sm:flex-wrap items-center md:items-start justify-center md:justify-start gap-2.5 max-w-full">
-              <p className="text-lg sm:text-xl font-display font-semibold text-primary tracking-[-0.02em] text-balance">
-                {role}
+            {/* Single unified role wrapped in a crisp subtle pill */}
+            {unifiedRole && (
+              <p className="mt-3.5 inline-flex max-w-full items-center rounded-md border border-border bg-muted/75 px-3 py-1 font-mono text-xs sm:text-sm font-medium text-foreground/90 text-balance">
+                {unifiedRole}
               </p>
-              {specialty && (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md font-mono text-xs text-muted-foreground bg-muted/80 border border-border max-w-full text-balance">
-                  {specialty}
-                </span>
-              )}
-            </div>
+            )}
 
             {/* Short bio */}
-            <p className="text-muted-foreground text-sm sm:text-base mt-5 leading-relaxed font-sans max-w-xl">
+            <p className="text-muted-foreground text-sm sm:text-base mt-3.5 leading-relaxed font-sans max-w-xl">
               {block?.subheadline || shortBio}
             </p>
 
             {/* Primary technologies with subtle magnetic pull */}
             {heroSkills.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-6 justify-center md:justify-start">
+              <div className="flex flex-wrap gap-2 mt-5 justify-center md:justify-start">
                 {heroSkills.map((s) => (
                   <Magnetic key={s.id} strength={0.12}>
                     <Badge
@@ -316,14 +269,14 @@ export function DynamicHeroBlock({
             )}
 
             {/* CTAs and social links */}
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mt-8">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mt-7">
               {block?.showContactCta !== false && (
                 <Magnetic strength={0.2}>
                   <Link
                     href={`mailto:${email}`}
                     className={cn(
                       buttonVariants({ size: 'default' }),
-                      'gap-2 font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-transform duration-200 active:scale-[0.98]'
+                      'min-h-10 gap-2 font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-transform duration-200 active:scale-[0.98]'
                     )}
                     aria-label={`${dict.hero.contactCta} — ${dict.hero.sendEmailLabel} ${fullName}`}
                   >
@@ -339,7 +292,7 @@ export function DynamicHeroBlock({
                     href="/curriculum"
                     className={cn(
                       buttonVariants({ variant: 'outline', size: 'default' }),
-                      'gap-2 font-medium hover:border-primary/50 hover:text-primary transition-colors duration-200 active:scale-[0.98]'
+                      'min-h-10 gap-2 font-medium hover:border-primary/50 hover:text-primary transition-colors duration-200 active:scale-[0.98]'
                     )}
                     aria-label={`${dict.hero.cvCta} — ${dict.hero.viewCvLabel}`}
                   >
@@ -369,13 +322,25 @@ export function DynamicHeroBlock({
                 })}
               </div>
             </div>
+
+            {/* Quiet availability status placed directly beneath CTAs */}
+            {block.showAvailabilityBadge !== false && (
+              <p className="mt-4 inline-flex items-center justify-center md:justify-start gap-2 text-xs sm:text-sm font-sans text-muted-foreground">
+                <span
+                  className="size-2 rounded-full bg-signal shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{availabilityText}</span>
+              </p>
+            )}
           </div>
 
-          {/* Editorial Avatar Card wrapped with subtle orbital floating accents */}
+          {/* Editorial Avatar Card wrapped with subtle orbital floating accents + randomized CMS caption */}
           <FloatingAccents
             skills={heroSkills.map((s) => s.name)}
-            roleLabel={dict.hero.floatingBadgeRole}
-            className="w-56 sm:w-60 md:w-64 sm:mb-6 md:mb-0"
+            captions={settings?.heroFunCaptions}
+            locale={locale}
+            className="w-56 sm:w-60 md:w-64 sm:mb-4 md:mb-0"
           >
             <div
               className="w-full"

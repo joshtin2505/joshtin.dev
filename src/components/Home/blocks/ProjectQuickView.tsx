@@ -89,14 +89,23 @@ export function ProjectQuickView({
         </DialogHeader>
 
         {/* Preview area */}
-        <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border/60 bg-muted/50">
+        <div
+          className={cn(
+            'relative aspect-[16/9] w-full overflow-hidden border-b border-border/60',
+            project.imageUrl?.includes('evengain') ? 'bg-[#0C0D11]' : 'bg-muted/50'
+          )}
+        >
           {project.imageUrl ? (
             <Image
               src={project.imageUrl}
               alt={previewAlt}
               fill
               sizes="(max-width: 768px) 100vw, 672px"
-              className="object-cover"
+              className={
+                project.imageUrl.includes('evengain')
+                  ? 'object-contain object-center p-3'
+                  : 'object-cover object-top'
+              }
             />
           ) : (
             <ProjectArchitecturePreview project={project} size="lg" locale={locale} />

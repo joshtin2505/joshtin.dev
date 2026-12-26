@@ -4,6 +4,21 @@ import cvJson from '@/mocks/cv.json'
 
 export type Locale = 'es' | 'en'
 
+function resolveMediaUrl(doc: unknown): string | undefined {
+  if (!doc || typeof doc !== 'object') return undefined
+  const rec = doc as Record<string, unknown>
+  if (typeof rec.url === 'string' && /^https?:\/\//i.test(rec.url)) {
+    return rec.url
+  }
+  if (typeof rec.filename === 'string' && rec.filename.trim()) {
+    return `/media/${rec.filename.trim()}`
+  }
+  if (typeof rec.url === 'string' && rec.url.trim()) {
+    return rec.url.trim()
+  }
+  return undefined
+}
+
 export interface LandingData {
   greeting?: string
   fullName: string
@@ -13,6 +28,7 @@ export interface LandingData {
   location: string
   avatarUrl?: string
   heroSkills?: Array<{ id: string; name: string; iconKey?: string; category?: string }>
+  heroFunCaptions?: string[]
   aboutTitle?: string
   fullBio?: unknown
   metrics?: Array<{ value: string; label: string }>
@@ -62,6 +78,7 @@ export interface SiteSettingsData {
   availability: string
   avatarUrl?: string
   heroSkills?: Array<{ id: string; name: string; iconKey?: string; category?: string }>
+  heroFunCaptions?: string[]
   aboutTitle?: string
   fullBio?: unknown
   cvSummary?: string
@@ -540,15 +557,7 @@ export async function getSiteSettings(locale: Locale = 'es'): Promise<SiteSettin
     }
 
     const d = settings as Record<string, unknown>
-    let avatarUrl: string | undefined = fallback.avatarUrl
-    const avatarDoc = d.avatar as Record<string, unknown> | null
-    if (avatarDoc && typeof avatarDoc === 'object') {
-      if ('url' in avatarDoc && typeof avatarDoc.url === 'string') {
-        avatarUrl = avatarDoc.url
-      } else if ('filename' in avatarDoc && typeof avatarDoc.filename === 'string') {
-        avatarUrl = `/media/${avatarDoc.filename}`
-      }
-    }
+    const avatarUrl: string | undefined = resolveMediaUrl(d.avatar) || fallback.avatarUrl
 
     let cvFileUrl: string | undefined
     const cvDoc = d.cvFile as Record<string, unknown> | null
@@ -604,15 +613,18 @@ export async function getSiteSettings(locale: Locale = 'es'): Promise<SiteSettin
         username: s.username ? String(s.username) : undefined,
       }))
 
-    let ogImageUrl: string | undefined
-    const ogDoc = d.ogImage as Record<string, unknown> | null
-    if (ogDoc && typeof ogDoc === 'object') {
-      if ('url' in ogDoc && typeof ogDoc.url === 'string') {
-        ogImageUrl = ogDoc.url
-      } else if ('filename' in ogDoc && typeof ogDoc.filename === 'string') {
-        ogImageUrl = `/media/${ogDoc.filename}`
-      }
-    }
+    const ogImageUrl = resolveMediaUrl(d.ogImage)
+
+    const rawFunCaptions = Array.isArray(d.heroFunCaptions) ? d.heroFunCaptions : []
+    const heroFunCaptions = rawFunCaptions
+      .map((item) => {
+        if (typeof item === 'string') return item.trim()
+        if (item && typeof item === 'object' && 'text' in item) {
+          return String((item as { text?: unknown }).text || '').trim()
+        }
+        return ''
+      })
+      .filter(Boolean)
 
     const rawNavLinks = Array.isArray(d.navLinks) ? d.navLinks : []
     const navLinks: NavLinkItem[] = rawNavLinks
@@ -642,6 +654,7 @@ export async function getSiteSettings(locale: Locale = 'es'): Promise<SiteSettin
       availability: d.availability ? String(d.availability) : fallback.availability,
       avatarUrl: avatarUrl || fallback.avatarUrl,
       heroSkills: heroSkills.length > 0 ? heroSkills : fallback.heroSkills,
+      heroFunCaptions: heroFunCaptions.length > 0 ? heroFunCaptions : undefined,
       aboutTitle: d.aboutTitle ? String(d.aboutTitle) : fallback.aboutTitle,
       fullBio: d.fullBio || fallback.fullBio,
       cvSummary: d.cvSummary ? String(d.cvSummary) : undefined,
@@ -876,13 +889,18 @@ export async function getProjectsData(locale: Locale = 'es', limit = 6, onlyFeat
         }
       }
 
-      let imageUrl: string | undefined
-      if (d.coverImage && typeof d.coverImage === 'object' && 'url' in d.coverImage) {
-        imageUrl = (d.coverImage as { url?: string }).url
-      }
+      let imageUrl = resolveMediaUrl(d.coverImage)
       if (!imageUrl) {
         const key = `${String(d.slug || '')} ${String(d.title || '')}`.toLowerCase()
-        if (key.includes('urbanestia')) {
+        if (key.includes('econolab')) {
+          imageUrl = '/mockups/econolab.png'
+        } else if (key.includes('la-casita-de-papel') || key.includes('casita de papel')) {
+          imageUrl = '/mockups/la-casita-de-papel.png'
+        } else if (key.includes('evengain')) {
+          imageUrl = '/mockups/evengain.png'
+        } else if (key.includes('creator-bundle-files') || key.includes('bc-files')) {
+          imageUrl = '/mockups/creator-bundle-files.png'
+        } else if (key.includes('urbanestia')) {
           imageUrl = '/mockups/urbanestia.png'
         } else if (key.includes('joshtin')) {
           imageUrl = '/mockups/joshtinc.png'
@@ -1100,15 +1118,8 @@ function mapPostDoc(doc: Record<string, unknown>, includeContent = false): BlogP
     }
   }
 
-  let coverImageUrl: string | undefined
-  if (doc.coverImage && typeof doc.coverImage === 'object' && 'url' in doc.coverImage) {
-    coverImageUrl = (doc.coverImage as { url?: string }).url
-  }
-
-  let ogImageUrl: string | undefined
-  if (doc.ogImage && typeof doc.ogImage === 'object' && 'url' in doc.ogImage) {
-    ogImageUrl = (doc.ogImage as { url?: string }).url
-  }
+  const coverImageUrl = resolveMediaUrl(doc.coverImage)
+  const ogImageUrl = resolveMediaUrl(doc.ogImage)
 
   const relatedProjects: Array<{ id: string; title: string; slug: string }> = []
   if (Array.isArray(doc.relatedProjects)) {

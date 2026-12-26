@@ -52,11 +52,11 @@ export function DynamicBlogFeedBlock({
             href="/blog"
             className={cn(
               buttonVariants({ variant: 'ghost', size: 'sm' }),
-              'shrink-0 self-start sm:self-auto gap-1.5 text-xs font-mono hover:text-primary'
+              'group/all shrink-0 self-start sm:self-auto gap-1.5 text-xs font-mono hover:text-primary'
             )}
           >
             <span>{dict.blog.viewAll}</span>
-            <ArrowRight className="size-3.5" aria-hidden="true" />
+            <ArrowRight className="size-3.5 transition-transform duration-200 group-hover/all:translate-x-1 motion-reduce:transform-none" aria-hidden="true" />
           </Link>
         </div>
       </Reveal>
@@ -83,7 +83,7 @@ export function DynamicBlogFeedBlock({
                     '[&>div:last-child]:flex [&>div:last-child]:h-full [&>div:last-child]:flex-col'
                   )}
                 >
-                  <article className="flex h-full flex-col p-6">
+                  <article className="flex h-full flex-col p-6 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 motion-reduce:transform-none">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground font-mono">
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <Calendar className="size-3" aria-hidden="true" />
@@ -158,8 +158,8 @@ export function DynamicBlogFeedBlock({
         </div>
       ) : (
         <Reveal direction="up" delay={0.08}>
-          <div className="flex items-start gap-4 rounded-xl border border-border/80 bg-card/80 px-6 py-5 backdrop-blur-sm">
-            <div className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
+          <div className="group/empty flex items-start gap-4 rounded-xl border border-border/80 bg-card/80 px-6 py-5 backdrop-blur-sm transition-colors duration-300 hover:border-primary/40 hover:bg-card">
+            <div className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary transition-transform duration-300 group-hover/empty:-rotate-3 group-hover/empty:scale-105 motion-reduce:transform-none">
               <BookOpen className="size-4" aria-hidden="true" />
             </div>
             <div className="space-y-1">
