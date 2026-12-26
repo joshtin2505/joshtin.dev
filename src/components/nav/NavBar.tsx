@@ -17,6 +17,7 @@ import {
 import { cn } from '@/lib/utils'
 import type { Locale, NavLinkItem } from '@/lib/payload/queries'
 import { getDictionary } from '@/lib/i18n/dictionary'
+import { localizePath, stripLocalePrefix } from '@/lib/i18n/routing'
 
 interface NavItem {
   id: string
@@ -79,31 +80,33 @@ function NavBar({ locale = 'es', navLinks }: NavBarProps) {
         return {
           id,
           label: item.label,
-          href: item.href,
+          href: localizePath(item.href, locale),
           isSection,
         }
       })
     }
 
     return [
-      { id: 'sobre-mi', label: dict.nav.about, href: '/#sobre-mi', isSection: true },
-      { id: 'proyectos', label: dict.nav.projects, href: '/#proyectos', isSection: true },
-      { id: 'experiencia', label: dict.nav.experience, href: '/#experiencia', isSection: true },
-      { id: 'stack', label: dict.nav.stack, href: '/#stack', isSection: true },
-      { id: 'blog', label: dict.nav.blog, href: '/blog', isSection: false },
-      { id: 'curriculum', label: dict.nav.cv, href: '/curriculum', isSection: false },
+      { id: 'sobre-mi', label: dict.nav.about, href: localizePath('/#sobre-mi', locale), isSection: true },
+      { id: 'proyectos', label: dict.nav.projects, href: localizePath('/#proyectos', locale), isSection: true },
+      { id: 'experiencia', label: dict.nav.experience, href: localizePath('/#experiencia', locale), isSection: true },
+      { id: 'stack', label: dict.nav.stack, href: localizePath('/#stack', locale), isSection: true },
+      { id: 'blog', label: dict.nav.blog, href: localizePath('/blog', locale), isSection: false },
+      { id: 'curriculum', label: dict.nav.cv, href: localizePath('/curriculum', locale), isSection: false },
     ]
-  }, [navLinks, dict.nav])
+  }, [navLinks, dict.nav, locale])
+
+  const normalizedPathname = stripLocalePrefix(pathname || '/')
 
   useEffect(() => {
     setIsMac(/Mac/i.test(window.navigator.userAgent))
   }, [])
 
   useEffect(() => {
-    if (pathname !== '/') {
-      if (pathname?.startsWith('/blog')) {
+    if (normalizedPathname !== '/') {
+      if (normalizedPathname.startsWith('/blog')) {
         setActiveId('blog')
-      } else if (pathname?.startsWith('/curriculum')) {
+      } else if (normalizedPathname.startsWith('/curriculum')) {
         setActiveId('curriculum')
       } else {
         setActiveId('')
@@ -164,7 +167,7 @@ function NavBar({ locale = 'es', navLinks }: NavBarProps) {
     }
 
     return () => observer.disconnect()
-  }, [pathname])
+  }, [normalizedPathname])
 
   const openCommandPalette = useCallback(() => {
     const event = new KeyboardEvent('keydown', {
@@ -183,7 +186,7 @@ function NavBar({ locale = 'es', navLinks }: NavBarProps) {
         className="max-w-5xl mx-auto flex items-center px-2.5 sm:px-4 justify-between h-[68px] gap-1.5 sm:gap-2"
       >
         <div className="shrink-0">
-          <Logo />
+          <Logo locale={locale} />
         </div>
 
         <ul className="hidden md:flex items-center gap-0.5 text-sm font-medium">
@@ -195,7 +198,7 @@ function NavBar({ locale = 'es', navLinks }: NavBarProps) {
                   href={item.href}
                   aria-current={isActive ? (item.isSection ? 'location' : 'page') : undefined}
                   onClick={() => {
-                    if (item.isSection && pathname === '/') {
+                    if (item.isSection && normalizedPathname === '/') {
                       setActiveId(item.id)
                     }
                   }}

@@ -10,6 +10,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { Locale, ProfileData, LandingData, SiteSettingsData } from '@/lib/payload/queries'
 import { getDictionary } from '@/lib/i18n/dictionary'
+import { localizePath } from '@/lib/i18n/routing'
 import { Badge } from '@/components/ui/badge'
 import { TextScramble, Magnetic } from '@/components/ui/motion'
 import { AmbientParticles } from '@/components/ui/motion/AmbientParticles'
@@ -289,7 +290,7 @@ export function DynamicHeroBlock({
               {block?.showCvCta !== false && (
                 <Magnetic strength={0.2}>
                   <Link
-                    href="/curriculum"
+                    href={localizePath('/curriculum', locale)}
                     className={cn(
                       buttonVariants({ variant: 'outline', size: 'default' }),
                       'min-h-10 gap-2 font-medium hover:border-primary/50 hover:text-primary transition-colors duration-200 active:scale-[0.98]'

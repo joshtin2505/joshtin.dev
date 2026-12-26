@@ -1,10 +1,11 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { Languages } from 'lucide-react'
 import type { Locale } from '@/lib/payload/queries'
 import { getDictionary } from '@/lib/i18n/dictionary'
+import { localizePath } from '@/lib/i18n/routing'
 import { cn } from '@/lib/utils'
 
 interface LanguageSwitcherProps {
@@ -13,6 +14,7 @@ interface LanguageSwitcherProps {
 
 export function LanguageSwitcher({ initialLocale = 'es' }: LanguageSwitcherProps) {
   const router = useRouter()
+  const pathname = usePathname()
   const [locale, setLocale] = useState<Locale>(initialLocale)
 
   useEffect(() => {
@@ -26,7 +28,12 @@ export function LanguageSwitcher({ initialLocale = 'es' }: LanguageSwitcherProps
     setLocale(nextLocale)
     document.cookie = `NEXT_LOCALE=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`
     document.documentElement.lang = nextLocale
-    router.refresh()
+
+    const currentPath = pathname || '/'
+    const hash = typeof window !== 'undefined' ? window.location.hash : ''
+    const search = typeof window !== 'undefined' ? window.location.search : ''
+    const targetPath = `${localizePath(currentPath, nextLocale)}${search}${hash}`
+    router.push(targetPath)
   }
 
   return (

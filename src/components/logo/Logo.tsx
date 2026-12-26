@@ -1,13 +1,15 @@
 import Link from 'next/link'
 import './Logo.css'
 import { Code2Icon } from 'lucide-react'
+import { localizePath } from '@/lib/i18n/routing'
+import type { Locale } from '@/lib/payload/queries'
 
-function Logo() {
+function Logo({ locale = 'es' }: { locale?: Locale }) {
   return (
     <Link
-      href="/"
+      href={localizePath('/', locale)}
       className="logo cursor-pointer flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md group"
-      aria-label="Ir al inicio de Joshtin.tech"
+      aria-label={locale === 'en' ? 'Go to Joshtin.tech home' : 'Ir al inicio de Joshtin.tech'}
     >
       <span
         aria-hidden="true"

@@ -5,20 +5,25 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowUpRight, Calendar, Clock, Layers } from 'lucide-react'
 import { RichText } from '@/components/blog/RichText'
 import BasicLayout from '@/components/layouts/BasicLayout'
+import { BreadcrumbJsonLd } from '@/components/seo/BreadcrumbJsonLd'
 import { Badge } from '@/components/ui/badge'
 import { getDictionary } from '@/lib/i18n/dictionary'
-import { getServerLocale } from '@/lib/i18n/locale'
+import { buildLocaleAlternates, isValidLocale, localizePath, SITE_URL } from '@/lib/i18n/locale'
 import { getPostBySlug } from '@/lib/payload/queries'
+
+export const revalidate = 300
 
 interface BlogPostPageProps {
   params: Promise<{
+    locale: string
     slug: string
   }>
 }
 
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
-  const { slug } = await params
-  const locale = await getServerLocale()
+  const { locale, slug } = await params
+  if (!isValidLocale(locale)) return {}
+
   const dict = getDictionary(locale)
   const post = await getPostBySlug(slug, locale)
 
@@ -28,32 +33,57 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     }
   }
 
-  const metaTitle = post.seo?.metaTitle || `${post.title} | Justin Castro Perez`
+  const metaTitle = post.seo?.metaTitle || post.title
   const metaDescription = post.seo?.metaDescription || post.excerpt
-  const ogImage = post.seo?.ogImageUrl || post.coverImageUrl
-  const canonicalUrl = post.seo?.canonicalUrl || `/blog/${post.slug}`
+  const explicitOgImage = post.seo?.ogImageUrl || post.coverImageUrl
+  const alternates = post.seo?.canonicalUrl
+    ? {
+        canonical: post.seo.canonicalUrl,
+        languages: buildLocaleAlternates(`/blog/${post.slug}`, locale).languages,
+      }
+    : buildLocaleAlternates(`/blog/${post.slug}`, locale)
+  const canonicalUrl =
+    post.seo?.canonicalUrl ||
+    (locale === 'en' ? `${SITE_URL}/en/blog/${post.slug}` : `${SITE_URL}/blog/${post.slug}`)
 
   return {
     title: metaTitle,
     description: metaDescription,
-    alternates: {
-      canonical: canonicalUrl,
-    },
+    keywords: post.tags.length > 0 ? post.tags : undefined,
+    alternates,
     openGraph: {
-      title: metaTitle,
+      title: `${metaTitle} | Justin Castro Perez`,
       description: metaDescription,
+      url: canonicalUrl,
+      siteName: 'Joshtin.tech',
       type: 'article',
       locale: locale === 'en' ? 'en_US' : 'es_CO',
+      alternateLocale: locale === 'en' ? ['es_CO'] : ['en_US'],
       publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt || post.publishedAt,
       authors: ['Justin Castro Perez'],
-      images: ogImage ? [{ url: ogImage }] : undefined,
+      tags: post.tags.length > 0 ? post.tags : undefined,
+      ...(explicitOgImage
+        ? { images: [{ url: explicitOgImage, width: 1200, height: 630, alt: metaTitle }] }
+        : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${metaTitle} | Justin Castro Perez`,
+      description: metaDescription,
+      creator: '@joshtin2505',
+      site: '@joshtin2505',
+      ...(explicitOgImage ? { images: [explicitOgImage] } : {}),
     },
   }
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
-  const { slug } = await params
-  const locale = await getServerLocale()
+  const { locale, slug } = await params
+  if (!isValidLocale(locale)) {
+    notFound()
+  }
+
   const dict = getDictionary(locale)
   const post = await getPostBySlug(slug, locale)
 
@@ -70,23 +100,56 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       ? `Cover image for ${post.title}`
       : `Imagen de portada de ${post.title}`
 
+  const homeHref = localizePath('/', locale)
+  const blogHref = localizePath('/blog', locale)
+  const projectsHref = localizePath('/#proyectos', locale)
+  const pageUrl =
+    locale === 'en' ? `${SITE_URL}/en/blog/${post.slug}` : `${SITE_URL}/blog/${post.slug}`
+  const rawOgImage =
+    post.seo?.ogImageUrl ||
+    post.coverImageUrl ||
+    `${SITE_URL}/${locale}/blog/${post.slug}/opengraph-image`
+  const absoluteImageUrl = rawOgImage.startsWith('http') ? rawOgImage : `${SITE_URL}${rawOgImage}`
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
+    '@id': `${pageUrl}#article`,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': pageUrl,
+    },
     headline: post.seo?.metaTitle || post.title,
     description: post.seo?.metaDescription || post.excerpt,
     datePublished: post.publishedAt,
+    dateModified: post.updatedAt || post.publishedAt,
     inLanguage: locale === 'en' ? 'en' : 'es',
+    keywords: post.tags.length > 0 ? post.tags.join(', ') : undefined,
+    articleSection: categoryLabel || undefined,
     author: {
       '@type': 'Person',
+      '@id': `${SITE_URL}/#person`,
       name: 'Justin Castro Perez',
-      url: 'https://joshtin.tech',
+      url: SITE_URL,
     },
-    image: post.seo?.ogImageUrl || post.coverImageUrl || undefined,
+    publisher: {
+      '@type': 'Person',
+      '@id': `${SITE_URL}/#person`,
+      name: 'Justin Castro Perez',
+      url: SITE_URL,
+    },
+    image: [absoluteImageUrl],
   }
 
   return (
-    <BasicLayout>
+    <BasicLayout locale={locale}>
+      <BreadcrumbJsonLd
+        items={[
+          { name: locale === 'en' ? 'Home' : 'Inicio', path: homeHref },
+          { name: dict.nav.blog, path: blogHref },
+          { name: post.title, path: pageUrl },
+        ]}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -94,7 +157,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
       <article className="max-w-3xl mx-auto px-4 py-16">
         <Link
-          href="/blog"
+          href={blogHref}
           className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-mono mb-8 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
@@ -187,7 +250,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               {post.relatedProjects.map((project) => (
                 <Link
                   key={project.id}
-                  href="/#proyectos"
+                  href={projectsHref}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card/85 px-3.5 py-2 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary/45 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span>{project.title}</span>

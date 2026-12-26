@@ -34,6 +34,7 @@ import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import cvJson from '@/mocks/cv.json'
 import type { Locale } from '@/lib/payload/queries'
 import { getDictionary } from '@/lib/i18n/dictionary'
+import { localizePath, stripLocalePrefix } from '@/lib/i18n/routing'
 
 interface SocialKeymap {
   title: string
@@ -67,54 +68,54 @@ function CommantPalette({ locale = 'es', socials, email }: CommantPaletteProps) 
     () => [
       {
         label: dict.commandPalette.items.home,
-        href: '/#hero',
+        href: localizePath('/#hero', locale),
         icon: HomeIcon,
         keywords: 'hero inicio home top',
       },
       {
         label: dict.commandPalette.items.about,
-        href: '/#sobre-mi',
+        href: localizePath('/#sobre-mi', locale),
         icon: UserIcon,
         keywords: 'about bio perfil sobre mi',
       },
       {
         label: dict.commandPalette.items.projects,
-        href: '/#proyectos',
+        href: localizePath('/#proyectos', locale),
         icon: FolderGit2Icon,
         keywords: 'projects work portfolio proyectos',
       },
       {
         label: dict.commandPalette.items.experience,
-        href: '/#experiencia',
+        href: localizePath('/#experiencia', locale),
         icon: BriefcaseIcon,
         keywords: 'experience jobs work experiencia',
       },
       {
         label: dict.commandPalette.items.stack,
-        href: '/#stack',
+        href: localizePath('/#stack', locale),
         icon: LayersIcon,
         keywords: 'skills tech stack herramientas tools',
       },
       {
         label: dict.commandPalette.items.contact,
-        href: '/#contacto',
+        href: localizePath('/#contacto', locale),
         icon: MailIcon,
         keywords: 'contact email hire contacto',
       },
       {
         label: dict.commandPalette.items.blog,
-        href: '/blog',
+        href: localizePath('/blog', locale),
         icon: BookOpenIcon,
         keywords: 'articles posts writing blog articulos notas',
       },
       {
         label: dict.commandPalette.items.cv,
-        href: '/curriculum',
+        href: localizePath('/curriculum', locale),
         icon: FileTextIcon,
         keywords: 'cv resume hoja de vida curriculum',
       },
     ],
-    [dict.commandPalette.items]
+    [dict.commandPalette.items, locale]
   )
 
   useEffect(() => {
@@ -174,8 +175,10 @@ function CommantPalette({ locale = 'es', socials, email }: CommantPaletteProps) 
   const handleNavigate = useCallback(
     (href: string) => {
       closeAndRun(() => {
-        if (href.startsWith('/#') && pathname === '/') {
-          const rawId = href.slice(2)
+        const hashIdx = href.indexOf('#')
+        const normalizedCurrent = stripLocalePrefix(pathname || '/')
+        if (hashIdx >= 0 && normalizedCurrent === '/') {
+          const rawId = href.slice(hashIdx + 1)
           const target =
             rawId === 'hero'
               ? document.getElementById('hero') || document.getElementById('inicio')
@@ -265,9 +268,12 @@ function CommantPalette({ locale = 'es', socials, email }: CommantPaletteProps) 
       const nextLocale: Locale = locale === 'es' ? 'en' : 'es'
       document.cookie = `NEXT_LOCALE=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`
       document.documentElement.lang = nextLocale
-      router.refresh()
+      const currentPath = pathname || '/'
+      const hash = typeof window !== 'undefined' ? window.location.hash : ''
+      const search = typeof window !== 'undefined' ? window.location.search : ''
+      router.push(`${localizePath(currentPath, nextLocale)}${search}${hash}`)
     })
-  }, [closeAndRun, locale, router])
+  }, [closeAndRun, locale, pathname, router])
 
   const handleOpenExternal = useCallback(
     (url: string) => {

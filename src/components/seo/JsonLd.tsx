@@ -1,17 +1,35 @@
-import type { LandingData } from '@/lib/payload/queries'
+import type { LandingData, Locale } from '@/lib/payload/queries'
+import { SITE_URL } from '@/lib/i18n/routing'
 import cvJson from '@/mocks/cv.json'
 
 interface JsonLdProps {
   landing?: LandingData
+  locale?: Locale
 }
 
-export function JsonLd({ landing }: JsonLdProps = {}) {
+function toAbsoluteUrl(value?: string): string | undefined {
+  if (!value) return undefined
+  if (value.startsWith('http://') || value.startsWith('https://')) return value
+  return `${SITE_URL}${value.startsWith('/') ? value : `/${value}`}`
+}
+
+export function JsonLd({ landing, locale = 'es' }: JsonLdProps = {}) {
   const { basics, skills } = cvJson
 
+  const isEn = locale === 'en'
+  const pageUrl = isEn ? `${SITE_URL}/en` : SITE_URL
   const name = landing?.fullName || basics.name
-  const jobTitle = landing?.jobTitle || basics.label
-  const image = landing?.avatarUrl || basics.image
-  const description = landing?.shortBio || basics.summary
+  const jobTitle =
+    landing?.jobTitle ||
+    (isEn
+      ? 'Software Engineer · Web, Product & AI'
+      : 'Software Engineer · Desarrollo Web, Producto & IA')
+  const image = toAbsoluteUrl(landing?.avatarUrl || basics.image) || `${SITE_URL}/media/Avatar.jpg`
+  const description =
+    landing?.shortBio ||
+    (isEn
+      ? 'I take web ideas from zero to production, automate workflows, and optimize software with AI.'
+      : 'Llevo ideas web de cero a producción, automatizo procesos y optimizo software con apoyo de IA.')
   const profiles = landing?.socialLinks?.map((p) => p.url) || basics.profiles.map((p) => p.url)
 
   const schema = {
@@ -19,10 +37,11 @@ export function JsonLd({ landing }: JsonLdProps = {}) {
     '@graph': [
       {
         '@type': 'Person',
-        '@id': 'https://joshtin.tech/#person',
+        '@id': `${SITE_URL}/#person`,
         name,
+        alternateName: 'Joshtin',
         jobTitle,
-        url: 'https://joshtin.tech',
+        url: SITE_URL,
         image,
         sameAs: profiles,
         description,
@@ -35,24 +54,29 @@ export function JsonLd({ landing }: JsonLdProps = {}) {
       },
       {
         '@type': 'WebSite',
-        '@id': 'https://joshtin.tech/#website',
-        url: 'https://joshtin.tech',
+        '@id': `${SITE_URL}/#website`,
+        url: SITE_URL,
         name: 'Joshtin.tech',
-        description: 'Portafolio profesional de Justin Castro Perez (Joshtin)',
+        inLanguage: ['es', 'en'],
+        description: isEn
+          ? 'Portfolio and technical notes of Justin Castro Perez (Joshtin).'
+          : 'Portafolio y notas técnicas de Justin Castro Perez (Joshtin).',
         publisher: {
-          '@id': 'https://joshtin.tech/#person',
+          '@id': `${SITE_URL}/#person`,
         },
       },
       {
         '@type': 'ProfilePage',
-        '@id': 'https://joshtin.tech/#webpage',
-        url: 'https://joshtin.tech',
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        inLanguage: isEn ? 'en' : 'es',
         name: `${name} | ${jobTitle}`,
+        description,
         about: {
-          '@id': 'https://joshtin.tech/#person',
+          '@id': `${SITE_URL}/#person`,
         },
         isPartOf: {
-          '@id': 'https://joshtin.tech/#website',
+          '@id': `${SITE_URL}/#website`,
         },
       },
     ],

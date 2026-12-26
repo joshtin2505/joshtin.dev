@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { Reveal, SpotlightCard } from '@/components/ui/motion'
 import { getDictionary } from '@/lib/i18n/dictionary'
+import { localizePath } from '@/lib/i18n/routing'
 import { cn } from '@/lib/utils'
 import type { BlogPostItem, Locale } from '@/lib/payload/queries'
 
@@ -49,7 +50,7 @@ export function DynamicBlogFeedBlock({
           </div>
 
           <Link
-            href="/blog"
+            href={localizePath('/blog', locale)}
             className={cn(
               buttonVariants({ variant: 'ghost', size: 'sm' }),
               'group/all shrink-0 self-start sm:self-auto gap-1.5 text-xs font-mono hover:text-primary'
@@ -114,7 +115,7 @@ export function DynamicBlogFeedBlock({
 
                     <h3 className="font-display text-lg font-bold text-foreground tracking-[-0.025em] line-clamp-2">
                       <Link
-                        href={`/blog/${post.slug}`}
+                        href={localizePath(`/blog/${post.slug}`, locale)}
                         className="hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
                       >
                         {post.title}
@@ -142,7 +143,7 @@ export function DynamicBlogFeedBlock({
 
                       <div className="border-t border-border/60 pt-4">
                         <Link
-                          href={`/blog/${post.slug}`}
+                          href={localizePath(`/blog/${post.slug}`, locale)}
                           className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
                         >
                           <span>{dict.blog.readArticle}</span>

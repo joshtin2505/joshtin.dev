@@ -4,6 +4,7 @@ import { SOCIAL_ICONS } from '@/lib/SocialIcons'
 import cvJson from '@/mocks/cv.json'
 import type { Locale, NavLinkItem } from '@/lib/payload/queries'
 import { getDictionary } from '@/lib/i18n/dictionary'
+import { localizePath } from '@/lib/i18n/routing'
 
 interface FooterProps {
   locale?: Locale
@@ -37,14 +38,17 @@ function Footer({
 
   const links: Array<{ label: string; href: string }> =
     enabledCmsLinks.length > 0
-      ? enabledCmsLinks.map((link) => ({ label: link.label, href: link.href }))
+      ? enabledCmsLinks.map((link) => ({
+          label: link.label,
+          href: localizePath(link.href, locale),
+        }))
       : [
-          { label: dict.nav.about, href: '/#sobre-mi' },
-          { label: dict.nav.projects, href: '/#proyectos' },
-          { label: dict.nav.experience, href: '/#experiencia' },
-          { label: dict.nav.stack, href: '/#stack' },
-          { label: dict.nav.blog, href: '/blog' },
-          { label: dict.nav.cv, href: '/curriculum' },
+          { label: dict.nav.about, href: localizePath('/#sobre-mi', locale) },
+          { label: dict.nav.projects, href: localizePath('/#proyectos', locale) },
+          { label: dict.nav.experience, href: localizePath('/#experiencia', locale) },
+          { label: dict.nav.stack, href: localizePath('/#stack', locale) },
+          { label: dict.nav.blog, href: localizePath('/blog', locale) },
+          { label: dict.nav.cv, href: localizePath('/curriculum', locale) },
         ]
 
   return (

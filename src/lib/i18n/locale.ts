@@ -1,11 +1,22 @@
 import { cookies } from 'next/headers'
 import type { Locale } from '@/lib/payload/queries'
+import { LOCALE_COOKIE_NAME } from './routing'
 
-export const LOCALE_COOKIE_NAME = 'NEXT_LOCALE'
+export {
+  LOCALE_COOKIE_NAME,
+  SUPPORTED_LOCALES,
+  DEFAULT_LOCALE,
+  SITE_URL,
+  isValidLocale,
+  normalizeLocale,
+  stripLocalePrefix,
+  localizePath,
+  buildLocaleAlternates,
+} from './routing'
 
 /**
- * Resolves active locale (`es` | `en`) from the `NEXT_LOCALE` cookie in Server Components.
- * Falls back to Spanish (`es`).
+ * Backward-compatible helper for any Server Component that does not receive
+ * `locale` from route params. Prefer passing `locale` explicitly from `[locale]` params.
  */
 export async function getServerLocale(): Promise<Locale> {
   try {

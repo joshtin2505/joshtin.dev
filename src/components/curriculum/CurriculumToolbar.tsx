@@ -6,6 +6,7 @@ import { ArrowLeft, Check, Copy, Download, Printer } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { getDictionary } from '@/lib/i18n/dictionary'
+import { localizePath } from '@/lib/i18n/routing'
 import { cn } from '@/lib/utils'
 import type { Locale } from '@/lib/payload/queries'
 
@@ -84,7 +85,7 @@ export default function CurriculumToolbar({
   return (
     <div className="mb-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between print:hidden">
       <Link
-        href="/"
+        href={localizePath('/', locale)}
         className="inline-flex w-fit items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
       >
         <ArrowLeft className="size-3.5" aria-hidden="true" />

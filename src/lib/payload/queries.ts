@@ -160,6 +160,7 @@ export interface BlogPostItem {
   title: string
   slug: string
   publishedAt?: string
+  updatedAt?: string
   excerpt: string
   category?: string
   series?: string
@@ -1139,6 +1140,7 @@ function mapPostDoc(doc: Record<string, unknown>, includeContent = false): BlogP
     title: String(doc.title || ''),
     slug: String(doc.slug || ''),
     publishedAt: doc.publishedAt ? String(doc.publishedAt) : undefined,
+    updatedAt: doc.updatedAt ? String(doc.updatedAt) : undefined,
     excerpt: String(doc.excerpt || ''),
     category: doc.category ? String(doc.category) : undefined,
     series: doc.series ? String(doc.series) : undefined,

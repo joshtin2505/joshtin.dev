@@ -1,44 +1,76 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, BookOpen, Calendar, Clock } from 'lucide-react'
 import BasicLayout from '@/components/layouts/BasicLayout'
+import { BreadcrumbJsonLd } from '@/components/seo/BreadcrumbJsonLd'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { getDictionary } from '@/lib/i18n/dictionary'
-import { getServerLocale } from '@/lib/i18n/locale'
+import { buildLocaleAlternates, isValidLocale, localizePath, SITE_URL } from '@/lib/i18n/locale'
 import { getLatestPosts } from '@/lib/payload/queries'
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getServerLocale()
+export const revalidate = 300
+
+interface BlogIndexPageProps {
+  params: Promise<{ locale: string }>
+}
+
+export async function generateMetadata({ params }: BlogIndexPageProps): Promise<Metadata> {
+  const { locale } = await params
+  if (!isValidLocale(locale)) return {}
+
   const dict = getDictionary(locale)
+  const alternates = buildLocaleAlternates('/blog', locale)
+  const canonicalUrl = locale === 'en' ? `${SITE_URL}/en/blog` : `${SITE_URL}/blog`
 
   return {
     title: dict.blog.pageTitle,
     description: dict.blog.pageSubtitle,
-    alternates: {
-      canonical: '/blog',
-    },
+    alternates,
     openGraph: {
       title: `${dict.blog.pageTitle} | Justin Castro Perez`,
       description: dict.blog.pageSubtitle,
+      url: canonicalUrl,
+      siteName: 'Joshtin.tech',
       locale: locale === 'en' ? 'en_US' : 'es_CO',
+      alternateLocale: locale === 'en' ? ['es_CO'] : ['en_US'],
       type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${dict.blog.pageTitle} | Justin Castro Perez`,
+      description: dict.blog.pageSubtitle,
+      creator: '@joshtin2505',
+      site: '@joshtin2505',
     },
   }
 }
 
-export default async function BlogIndexPage() {
-  const locale = await getServerLocale()
+export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
+  const { locale } = await params
+  if (!isValidLocale(locale)) {
+    notFound()
+  }
+
   const dict = getDictionary(locale)
   const posts = await getLatestPosts(locale, 20)
   const dateLocale = locale === 'en' ? 'en-US' : 'es-ES'
   const eyebrowLabel = locale === 'en' ? 'Publications' : 'Publicaciones'
+  const homeHref = localizePath('/', locale)
+  const blogHref = localizePath('/blog', locale)
 
   return (
-    <BasicLayout>
+    <BasicLayout locale={locale}>
+      <BreadcrumbJsonLd
+        items={[
+          { name: locale === 'en' ? 'Home' : 'Inicio', path: homeHref },
+          { name: dict.nav.blog, path: blogHref },
+        ]}
+      />
       <div className="max-w-5xl mx-auto px-4 py-16">
         <Link
-          href="/"
+          href={homeHref}
           className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground font-mono mb-8 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
@@ -62,6 +94,7 @@ export default async function BlogIndexPage() {
               const categoryLabel = post.category
                 ? dict.blog.categories[post.category] || post.category
                 : null
+              const postHref = localizePath(`/blog/${post.slug}`, locale)
 
               return (
                 <Card
@@ -99,7 +132,7 @@ export default async function BlogIndexPage() {
 
                     <h2 className="font-display text-xl font-semibold text-foreground tracking-tight line-clamp-2">
                       <Link
-                        href={`/blog/${post.slug}`}
+                        href={postHref}
                         className="hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
                       >
                         {post.title}
@@ -127,7 +160,7 @@ export default async function BlogIndexPage() {
 
                   <CardFooter className="p-6 pt-0 border-t border-border/40 mt-4">
                     <Link
-                      href={`/blog/${post.slug}`}
+                      href={postHref}
                       className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1.5 pt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
                     >
                       <span>{dict.blog.readFullArticle}</span>
@@ -156,10 +189,7 @@ export default async function BlogIndexPage() {
                     key={topic}
                     className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-background/85 px-3 py-1 font-mono text-xs text-foreground/85 dark:bg-card/80"
                   >
-                    <span
-                      className="size-1.5 rounded-full bg-signal"
-                      aria-hidden="true"
-                    />
+                    <span className="size-1.5 rounded-full bg-signal" aria-hidden="true" />
                     {topic}
                   </span>
                 ))}

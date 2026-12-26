@@ -4,16 +4,18 @@ import Footer from '../footer/Footer'
 import { cn } from '@/lib/utils'
 import KeyboardManager from '../commandPalette/KeyboardManager'
 import { getServerLocale } from '@/lib/i18n/locale'
-import { getSiteSettings } from '@/lib/payload/queries'
+import { getSiteSettings, type Locale } from '@/lib/payload/queries'
 
 async function BasicLayout({
   children,
   className,
+  locale: localeProp,
 }: {
   children?: ReactNode
   className?: string
+  locale?: Locale
 }) {
-  const locale = await getServerLocale()
+  const locale = localeProp ?? (await getServerLocale())
   const siteSettings = await getSiteSettings(locale)
 
   return (
