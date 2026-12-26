@@ -1,4 +1,6 @@
 import type { CollectionConfig } from 'payload'
+import { publishedOrAuthenticated, authenticatedUser } from '../lib/payload/access'
+import { revalidateCollectionHook, revalidateDeleteHook } from '../lib/payload/revalidate'
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
@@ -9,7 +11,7 @@ export const Projects: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'featured', 'techStack', '_status', 'order'],
-    group: 'Contenido Principal',
+    group: 'Portafolio',
     livePreview: {
       url: () => {
         const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
@@ -23,7 +25,14 @@ export const Projects: CollectionConfig = {
     },
   },
   access: {
-    read: () => true,
+    read: publishedOrAuthenticated,
+    create: authenticatedUser,
+    update: authenticatedUser,
+    delete: authenticatedUser,
+  },
+  hooks: {
+    afterChange: [revalidateCollectionHook],
+    afterDelete: [revalidateDeleteHook],
   },
   fields: [
     {

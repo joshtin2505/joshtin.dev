@@ -8,6 +8,7 @@ import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Skills } from './collections/Skills'
 import { Experiences } from './collections/Experiences'
+import { Education } from './collections/Education'
 import { Projects } from './collections/Projects'
 import { Posts } from './collections/Posts'
 import { Pages } from './collections/Pages'
@@ -15,6 +16,7 @@ import { Profile } from './globals/Profile'
 import { HomePage } from './globals/HomePage'
 import { Landing } from './globals/Landing'
 import { SiteSettings } from './globals/SiteSettings'
+import { portfolioMcpPlugin } from './lib/payload/mcp'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -33,7 +35,7 @@ export default buildConfig({
       ],
     },
   },
-  collections: [Users, Media, Skills, Experiences, Projects, Posts, Pages],
+  collections: [Users, Media, Skills, Experiences, Education, Projects, Posts, Pages],
   globals: [SiteSettings, Landing, Profile, HomePage],
   editor: lexicalEditor(),
   localization: {
@@ -45,6 +47,7 @@ export default buildConfig({
     fallback: true,
   },
   plugins: [
+    portfolioMcpPlugin,
     s3Storage({
       collections: {
         media: true,

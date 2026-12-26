@@ -5,7 +5,8 @@ export const Landing: GlobalConfig = {
   dbName: 'landing',
   label: 'Landing Page & Portafolio',
   admin: {
-    group: 'Contenido Principal',
+    group: 'Sistema & Configuración',
+    hidden: true,
     livePreview: {
       url: () => {
         const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'

@@ -1,4 +1,6 @@
 import type { CollectionConfig } from 'payload'
+import { publicRead, authenticatedUser } from '../lib/payload/access'
+import { revalidateCollectionHook, revalidateDeleteHook } from '../lib/payload/revalidate'
 
 export const Skills: CollectionConfig = {
   slug: 'skills',
@@ -9,10 +11,17 @@ export const Skills: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'category', 'proficiency', 'featured', 'order'],
-    group: 'Taxonomía',
+    group: 'Portafolio',
   },
   access: {
-    read: () => true,
+    read: publicRead,
+    create: authenticatedUser,
+    update: authenticatedUser,
+    delete: authenticatedUser,
+  },
+  hooks: {
+    afterChange: [revalidateCollectionHook],
+    afterDelete: [revalidateDeleteHook],
   },
   fields: [
     {

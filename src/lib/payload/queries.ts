@@ -47,6 +47,12 @@ export interface LandingData {
   }
 }
 
+export interface NavLinkItem {
+  label: string
+  href: string
+  enabled?: boolean
+}
+
 export interface SiteSettingsData {
   greeting?: string
   fullName: string
@@ -58,12 +64,35 @@ export interface SiteSettingsData {
   heroSkills?: Array<{ id: string; name: string; iconKey?: string; category?: string }>
   aboutTitle?: string
   fullBio?: unknown
+  cvSummary?: string
   metrics?: Array<{ value: string; label: string }>
   email: string
   socialLinks: Array<{ network: string; url: string; username?: string }>
   cvFileUrl?: string
   accentColor?: string
   motionIntensity?: 'subtle' | 'expressive' | 'reduced'
+  navLinks?: NavLinkItem[]
+  footerLinks?: NavLinkItem[]
+  footerNote?: string
+  seo?: {
+    metaTitle?: string
+    metaDescription?: string
+    keywords?: string
+    ogImageUrl?: string
+  }
+}
+
+export interface EducationItem {
+  id: string
+  institution: string
+  area: string
+  studyType?: string
+  startDate: string
+  endDate?: string
+  isCurrent: boolean
+  summary?: string
+  url?: string
+  order?: number
 }
 
 export interface ProfileData {
@@ -101,6 +130,7 @@ export interface ExperienceItem {
   achievements: string[]
   techStack: string[]
   companyUrl?: string
+  order?: number
 }
 
 export interface SkillCategoryGroup {
@@ -114,10 +144,20 @@ export interface BlogPostItem {
   slug: string
   publishedAt?: string
   excerpt: string
+  category?: string
+  series?: string
+  featured?: boolean
   tags: string[]
   readTime: number
   coverImageUrl?: string
   content?: unknown
+  relatedProjects?: Array<{ id: string; title: string; slug: string }>
+  seo?: {
+    metaTitle?: string
+    metaDescription?: string
+    canonicalUrl?: string
+    ogImageUrl?: string
+  }
 }
 
 export interface PageBlock {
@@ -322,8 +362,22 @@ export async function getLandingData(locale: Locale = 'es'): Promise<LandingData
     }
 
     let cvFileUrl: string | undefined
-    if (d.cvFile && typeof d.cvFile === 'object' && 'url' in d.cvFile) {
-      cvFileUrl = (d.cvFile as { url?: string }).url
+    if (d.cvFile && typeof d.cvFile === 'object') {
+      const cvDoc = d.cvFile as Record<string, unknown>
+      const mime = String(cvDoc.mimeType || '')
+      const candidateUrl =
+        typeof cvDoc.url === 'string'
+          ? cvDoc.url
+          : typeof cvDoc.filename === 'string'
+            ? `/media/${cvDoc.filename}`
+            : undefined
+      const isPdf =
+        mime === 'application/pdf' ||
+        (typeof cvDoc.filename === 'string' && /\.pdf$/i.test(cvDoc.filename)) ||
+        (typeof candidateUrl === 'string' && /\.pdf(\?|$)/i.test(candidateUrl))
+      if (isPdf && candidateUrl) {
+        cvFileUrl = candidateUrl
+      }
     }
 
     const heroSkills: Array<{ id: string; name: string; iconKey?: string; category?: string }> = []
@@ -499,10 +553,19 @@ export async function getSiteSettings(locale: Locale = 'es'): Promise<SiteSettin
     let cvFileUrl: string | undefined
     const cvDoc = d.cvFile as Record<string, unknown> | null
     if (cvDoc && typeof cvDoc === 'object') {
-      if ('url' in cvDoc && typeof cvDoc.url === 'string') {
-        cvFileUrl = cvDoc.url
-      } else if ('filename' in cvDoc && typeof cvDoc.filename === 'string') {
-        cvFileUrl = `/media/${cvDoc.filename}`
+      const mime = String(cvDoc.mimeType || '')
+      const candidateUrl =
+        'url' in cvDoc && typeof cvDoc.url === 'string'
+          ? cvDoc.url
+          : 'filename' in cvDoc && typeof cvDoc.filename === 'string'
+            ? `/media/${cvDoc.filename}`
+            : undefined
+      const isPdf =
+        mime === 'application/pdf' ||
+        ('filename' in cvDoc && typeof cvDoc.filename === 'string' && /\.pdf$/i.test(cvDoc.filename)) ||
+        (typeof candidateUrl === 'string' && /\.pdf(\?|$)/i.test(candidateUrl))
+      if (isPdf && candidateUrl) {
+        cvFileUrl = candidateUrl
       }
     }
 
@@ -541,6 +604,35 @@ export async function getSiteSettings(locale: Locale = 'es'): Promise<SiteSettin
         username: s.username ? String(s.username) : undefined,
       }))
 
+    let ogImageUrl: string | undefined
+    const ogDoc = d.ogImage as Record<string, unknown> | null
+    if (ogDoc && typeof ogDoc === 'object') {
+      if ('url' in ogDoc && typeof ogDoc.url === 'string') {
+        ogImageUrl = ogDoc.url
+      } else if ('filename' in ogDoc && typeof ogDoc.filename === 'string') {
+        ogImageUrl = `/media/${ogDoc.filename}`
+      }
+    }
+
+    const rawNavLinks = Array.isArray(d.navLinks) ? d.navLinks : []
+    const navLinks: NavLinkItem[] = rawNavLinks
+      .filter((n): n is { label?: unknown; href?: unknown; enabled?: unknown } => typeof n === 'object' && n !== null && 'label' in n && 'href' in n)
+      .map((n) => ({
+        label: String(n.label || '').trim(),
+        href: String(n.href || '').trim(),
+        enabled: n.enabled !== false,
+      }))
+      .filter((n) => n.label && n.href && n.enabled !== false)
+
+    const rawFooterLinks = Array.isArray(d.footerLinks) ? d.footerLinks : []
+    const footerLinks: NavLinkItem[] = rawFooterLinks
+      .filter((n): n is { label?: unknown; href?: unknown } => typeof n === 'object' && n !== null && 'label' in n && 'href' in n)
+      .map((n) => ({
+        label: String(n.label || '').trim(),
+        href: String(n.href || '').trim(),
+      }))
+      .filter((n) => n.label && n.href)
+
     return {
       greeting: d.greeting ? String(d.greeting) : fallback.greeting,
       fullName: d.fullName ? String(d.fullName) : fallback.fullName,
@@ -552,12 +644,22 @@ export async function getSiteSettings(locale: Locale = 'es'): Promise<SiteSettin
       heroSkills: heroSkills.length > 0 ? heroSkills : fallback.heroSkills,
       aboutTitle: d.aboutTitle ? String(d.aboutTitle) : fallback.aboutTitle,
       fullBio: d.fullBio || fallback.fullBio,
+      cvSummary: d.cvSummary ? String(d.cvSummary) : undefined,
       metrics: metrics.length > 0 ? metrics : fallback.metrics,
       email: d.email ? String(d.email) : fallback.email,
       socialLinks: socialLinks.length > 0 ? socialLinks : fallback.socialLinks,
       cvFileUrl,
       accentColor: d.accentColor ? String(d.accentColor) : fallback.accentColor,
       motionIntensity: (d.motionIntensity as 'subtle' | 'expressive' | 'reduced') || fallback.motionIntensity,
+      navLinks: navLinks.length > 0 ? navLinks : undefined,
+      footerLinks: footerLinks.length > 0 ? footerLinks : undefined,
+      footerNote: d.footerNote ? String(d.footerNote) : undefined,
+      seo: {
+        metaTitle: d.metaTitle ? String(d.metaTitle) : undefined,
+        metaDescription: d.metaDescription ? String(d.metaDescription) : undefined,
+        keywords: d.keywords ? String(d.keywords) : undefined,
+        ogImageUrl,
+      },
     }
   } catch {
     return fallback
@@ -676,11 +778,27 @@ export async function getPageBySlug(
         slug: string
         layout: PageBlock[]
       }
+      const layout = Array.isArray(doc.layout) ? [...doc.layout] : []
+      // Ensure blogFeed is present on home if the page hasn't configured one yet
+      if (isHome && !layout.some((b) => b.blockType === 'blogFeed')) {
+        const blogBlock: PageBlock = {
+          blockType: 'blogFeed',
+          enabled: true,
+          title: locale === 'en' ? 'Articles & Technical Notes' : 'Artículos y Notas Técnicas',
+          limit: 3,
+        }
+        const contactIdx = layout.findIndex((b) => b.blockType === 'contact')
+        if (contactIdx >= 0) {
+          layout.splice(contactIdx, 0, blogBlock)
+        } else {
+          layout.push(blogBlock)
+        }
+      }
       return {
         id: String(doc.id),
         title: doc.title,
         slug: doc.slug,
-        layout: Array.isArray(doc.layout) ? doc.layout : [],
+        layout,
       }
     }
 
@@ -762,6 +880,14 @@ export async function getProjectsData(locale: Locale = 'es', limit = 6, onlyFeat
       if (d.coverImage && typeof d.coverImage === 'object' && 'url' in d.coverImage) {
         imageUrl = (d.coverImage as { url?: string }).url
       }
+      if (!imageUrl) {
+        const key = `${String(d.slug || '')} ${String(d.title || '')}`.toLowerCase()
+        if (key.includes('urbanestia')) {
+          imageUrl = '/mockups/urbanestia.png'
+        } else if (key.includes('joshtin')) {
+          imageUrl = '/mockups/joshtinc.png'
+        }
+      }
 
       return {
         id: String(d.id),
@@ -798,13 +924,22 @@ export async function getExperiencesData(locale: Locale = 'es', limit = 5): Prom
       return getFallbackExperiences(limit)
     }
 
-    return res.docs.map((doc) => {
+    const mapped = res.docs.map((doc) => {
       const d = doc as Record<string, unknown>
       const achievements: string[] = []
       if (Array.isArray(d.achievements)) {
         for (const a of d.achievements) {
           if (typeof a === 'object' && a !== null && 'item' in a) {
             achievements.push(String((a as { item: string }).item))
+          }
+        }
+      }
+
+      const techStack: string[] = []
+      if (Array.isArray(d.techStack)) {
+        for (const s of d.techStack) {
+          if (typeof s === 'object' && s !== null && 'name' in s) {
+            techStack.push(String((s as { name: string }).name))
           }
         }
       }
@@ -818,9 +953,34 @@ export async function getExperiencesData(locale: Locale = 'es', limit = 5): Prom
         isCurrent: Boolean(d.isCurrent),
         summary: d.summary ? String(d.summary) : undefined,
         achievements,
-        techStack: [],
+        techStack,
         companyUrl: d.companyUrl ? String(d.companyUrl) : undefined,
+        order: Number(d.order ?? 0),
       }
+    })
+
+    const parseDateScore = (dateStr?: string) => {
+      if (!dateStr) return 0
+      const match = dateStr.match(/(\d{4})(?:[-/](\d{1,2}))?/)
+      if (!match) {
+        const parsed = Date.parse(dateStr)
+        return Number.isNaN(parsed) ? 0 : parsed
+      }
+      const year = Number(match[1])
+      const month = match[2] ? Number(match[2]) : 1
+      return year * 100 + month
+    }
+
+    return mapped.sort((a, b) => {
+      if ((a.order ?? 0) !== (b.order ?? 0)) {
+        return (a.order ?? 0) - (b.order ?? 0)
+      }
+      const startDiff = parseDateScore(b.startDate) - parseDateScore(a.startDate)
+      if (startDiff !== 0) return startDiff
+      if (a.isCurrent !== b.isCurrent) {
+        return a.isCurrent ? -1 : 1
+      }
+      return parseDateScore(b.endDate) - parseDateScore(a.endDate)
     })
   } catch {
     return getFallbackExperiences(limit)
@@ -875,6 +1035,117 @@ export async function getSkillsData(): Promise<SkillCategoryGroup[]> {
   }
 }
 
+function getFallbackEducation(): EducationItem[] {
+  return (cvJson.education || []).map((e, idx) => ({
+    id: `edu-${idx}`,
+    institution: e.institution,
+    area: e.area,
+    studyType: (e as { studyType?: string }).studyType || undefined,
+    startDate: e.startDate,
+    endDate: e.endDate || undefined,
+    isCurrent: !e.endDate,
+    url: (e as { url?: string }).url || undefined,
+    order: idx,
+  }))
+}
+
+export async function getEducationData(locale: Locale = 'es'): Promise<EducationItem[]> {
+  if (!process.env.DATABASE_URI) return getFallbackEducation()
+
+  try {
+    const payload = await getPayload({ config })
+    const res = await payload.find({
+      collection: 'education',
+      limit: 20,
+      sort: 'order',
+      locale,
+    })
+
+    if (!res.docs || res.docs.length === 0) {
+      return getFallbackEducation()
+    }
+
+    return res.docs
+      .map((doc) => {
+        const d = doc as Record<string, unknown>
+        return {
+          id: String(d.id),
+          institution: String(d.institution || ''),
+          area: String(d.area || ''),
+          studyType: d.studyType ? String(d.studyType) : undefined,
+          startDate: String(d.startDate || ''),
+          endDate: d.endDate ? String(d.endDate) : undefined,
+          isCurrent: Boolean(d.isCurrent),
+          summary: d.summary ? String(d.summary) : undefined,
+          url: d.url ? String(d.url) : undefined,
+          order: Number(d.order ?? 0),
+        }
+      })
+      .sort((a, b) => {
+        if ((a.order ?? 0) !== (b.order ?? 0)) return (a.order ?? 0) - (b.order ?? 0)
+        return String(b.startDate).localeCompare(String(a.startDate))
+      })
+  } catch {
+    return getFallbackEducation()
+  }
+}
+
+function mapPostDoc(doc: Record<string, unknown>, includeContent = false): BlogPostItem {
+  const tags: string[] = []
+  if (Array.isArray(doc.tags)) {
+    for (const t of doc.tags) {
+      if (typeof t === 'object' && t !== null && 'tag' in t) {
+        tags.push(String((t as { tag: string }).tag))
+      }
+    }
+  }
+
+  let coverImageUrl: string | undefined
+  if (doc.coverImage && typeof doc.coverImage === 'object' && 'url' in doc.coverImage) {
+    coverImageUrl = (doc.coverImage as { url?: string }).url
+  }
+
+  let ogImageUrl: string | undefined
+  if (doc.ogImage && typeof doc.ogImage === 'object' && 'url' in doc.ogImage) {
+    ogImageUrl = (doc.ogImage as { url?: string }).url
+  }
+
+  const relatedProjects: Array<{ id: string; title: string; slug: string }> = []
+  if (Array.isArray(doc.relatedProjects)) {
+    for (const rp of doc.relatedProjects) {
+      if (typeof rp === 'object' && rp !== null && 'title' in rp) {
+        relatedProjects.push({
+          id: String((rp as { id?: string | number }).id || ''),
+          title: String((rp as { title: string }).title),
+          slug: String((rp as { slug?: string }).slug || ''),
+        })
+      }
+    }
+  }
+
+  return {
+    id: String(doc.id),
+    title: String(doc.title || ''),
+    slug: String(doc.slug || ''),
+    publishedAt: doc.publishedAt ? String(doc.publishedAt) : undefined,
+    excerpt: String(doc.excerpt || ''),
+    category: doc.category ? String(doc.category) : undefined,
+    series: doc.series ? String(doc.series) : undefined,
+    featured: Boolean(doc.featured),
+    tags,
+    readTime: Number(doc.readTime || 3),
+    coverImageUrl,
+    content: includeContent ? doc.content : undefined,
+    relatedProjects: relatedProjects.length > 0 ? relatedProjects : undefined,
+    seo: {
+      metaTitle: doc.metaTitle ? String(doc.metaTitle) : undefined,
+      metaDescription: doc.metaDescription ? String(doc.metaDescription) : undefined,
+      canonicalUrl: doc.canonicalUrl ? String(doc.canonicalUrl) : undefined,
+      ogImageUrl,
+    },
+  }
+}
+
 export async function getLatestPosts(locale: Locale = 'es', limit = 3): Promise<BlogPostItem[]> {
   if (!process.env.DATABASE_URI) return []
 
@@ -891,33 +1162,7 @@ export async function getLatestPosts(locale: Locale = 'es', limit = 3): Promise<
       depth: 1,
     })
 
-    return (res.docs || []).map((doc) => {
-      const p = doc as Record<string, unknown>
-      const tags: string[] = []
-      if (Array.isArray(p.tags)) {
-        for (const t of p.tags) {
-          if (typeof t === 'object' && t !== null && 'tag' in t) {
-            tags.push(String((t as { tag: string }).tag))
-          }
-        }
-      }
-
-      let coverImageUrl: string | undefined
-      if (p.coverImage && typeof p.coverImage === 'object' && 'url' in p.coverImage) {
-        coverImageUrl = (p.coverImage as { url?: string }).url
-      }
-
-      return {
-        id: String(p.id),
-        title: String(p.title || ''),
-        slug: String(p.slug || ''),
-        publishedAt: p.publishedAt ? String(p.publishedAt) : undefined,
-        excerpt: String(p.excerpt || ''),
-        tags,
-        readTime: Number(p.readTime || 5),
-        coverImageUrl,
-      }
-    })
+    return (res.docs || []).map((doc) => mapPostDoc(doc as Record<string, unknown>, false))
   } catch {
     return []
   }
@@ -942,33 +1187,7 @@ export async function getPostBySlug(slug: string, locale: Locale = 'es'): Promis
     })
 
     if (!res.docs || res.docs.length === 0) return null
-    const p = res.docs[0] as Record<string, unknown>
-
-    const tags: string[] = []
-    if (Array.isArray(p.tags)) {
-      for (const t of p.tags) {
-        if (typeof t === 'object' && t !== null && 'tag' in t) {
-          tags.push(String((t as { tag: string }).tag))
-        }
-      }
-    }
-
-    let coverImageUrl: string | undefined
-    if (p.coverImage && typeof p.coverImage === 'object' && 'url' in p.coverImage) {
-      coverImageUrl = (p.coverImage as { url?: string }).url
-    }
-
-    return {
-      id: String(p.id),
-      title: String(p.title || ''),
-      slug: String(p.slug || ''),
-      publishedAt: p.publishedAt ? String(p.publishedAt) : undefined,
-      excerpt: String(p.excerpt || ''),
-      tags,
-      readTime: Number(p.readTime || 5),
-      coverImageUrl,
-      content: p.content,
-    }
+    return mapPostDoc(res.docs[0] as Record<string, unknown>, true)
   } catch {
     return null
   }

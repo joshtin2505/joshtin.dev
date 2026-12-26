@@ -2,6 +2,10 @@ import type { GlobalConfig } from 'payload'
 
 export const Profile: GlobalConfig = {
   slug: 'profile',
+  admin: {
+    group: 'Sistema & Configuración',
+    hidden: true,
+  },
   fields: [
     {
       name: 'fullName',

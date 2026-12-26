@@ -1,4 +1,6 @@
 import type { CollectionConfig } from 'payload'
+import { publishedOrAuthenticated, authenticatedUser } from '../lib/payload/access'
+import { revalidateCollectionHook, revalidateDeleteHook } from '../lib/payload/revalidate'
 import { HeroBlock } from '../blocks/HeroBlock'
 import { AboutBlock } from '../blocks/AboutBlock'
 import { ProjectsBlock } from '../blocks/ProjectsBlock'
@@ -16,7 +18,7 @@ export const Pages: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', 'updatedAt'],
-    group: 'Contenido',
+    group: 'Páginas & Navegación',
     livePreview: {
       url: ({ data }) => {
         const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
@@ -33,7 +35,14 @@ export const Pages: CollectionConfig = {
     },
   },
   access: {
-    read: () => true,
+    read: publishedOrAuthenticated,
+    create: authenticatedUser,
+    update: authenticatedUser,
+    delete: authenticatedUser,
+  },
+  hooks: {
+    afterChange: [revalidateCollectionHook],
+    afterDelete: [revalidateDeleteHook],
   },
   fields: [
     {

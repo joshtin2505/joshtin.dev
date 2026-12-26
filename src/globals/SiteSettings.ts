@@ -1,14 +1,22 @@
 import type { GlobalConfig } from 'payload'
+import { publicRead, authenticatedUser } from '../lib/payload/access'
+import { revalidateGlobalHook } from '../lib/payload/revalidate'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   dbName: 'site_settings',
   label: 'Configuración General (Site Settings)',
   admin: {
-    group: 'Configuración',
+    group: 'Sistema & Configuración',
+    description:
+      'Configuración global de identidad, navegación, CV, apariencia y SEO. Cambia el idioma arriba (Español / English) para traducir textos.',
   },
   access: {
-    read: () => true,
+    read: publicRead,
+    update: authenticatedUser,
+  },
+  hooks: {
+    afterChange: [revalidateGlobalHook],
   },
   fields: [
     {
@@ -77,6 +85,7 @@ export const SiteSettings: GlobalConfig = {
                   type: 'text',
                   label: 'Ubicación',
                   defaultValue: 'Colombia',
+                  localized: true,
                   admin: { width: '50%' },
                 },
               ],
@@ -106,6 +115,16 @@ export const SiteSettings: GlobalConfig = {
               type: 'richText',
               label: 'Biografía extendida / Historia profesional',
               localized: true,
+            },
+            {
+              name: 'cvSummary',
+              type: 'textarea',
+              label: 'Resumen ejecutivo para CV (/curriculum)',
+              localized: true,
+              admin: {
+                description:
+                  'Si se deja vacío, el CV usa automáticamente la bio corta principal.',
+              },
             },
           ],
         },
@@ -232,6 +251,132 @@ export const SiteSettings: GlobalConfig = {
                   admin: { width: '50%' },
                 },
               ],
+            },
+          ],
+        },
+        // ------------------ TAB 5: SEO & METADATOS ------------------
+        {
+          label: 'SEO & Metadatos',
+          fields: [
+            {
+              name: 'metaTitle',
+              type: 'text',
+              label: 'Título SEO (Meta Title)',
+              localized: true,
+              admin: {
+                description: 'Título principal mostrado en buscadores y redes sociales.',
+              },
+            },
+            {
+              name: 'metaDescription',
+              type: 'textarea',
+              label: 'Descripción SEO (Meta Description)',
+              localized: true,
+              admin: {
+                description: 'Resumen recomendado entre 140 y 160 caracteres para resultados de búsqueda.',
+              },
+            },
+            {
+              name: 'keywords',
+              type: 'text',
+              label: 'Palabras clave (separadas por coma)',
+              localized: true,
+              admin: {
+                description: 'Ej: Next.js, TypeScript, Ingeniero de Sistemas, Desarrollador Fullstack',
+              },
+            },
+            {
+              name: 'ogImage',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Imagen Open Graph (1200x630)',
+              admin: {
+                description: 'Imagen de vista previa al compartir en LinkedIn, X o WhatsApp.',
+              },
+            },
+          ],
+        },
+        // ------------------ TAB 6: NAVEGACIÓN (HEADER & FOOTER) ------------------
+        {
+          label: 'Navegación (Header & Footer)',
+          fields: [
+            {
+              name: 'navLinks',
+              type: 'array',
+              label: 'Enlaces del menú principal (Header)',
+              admin: {
+                description:
+                  'Si se deja vacío, el header usa los enlaces por defecto localizados (Sobre mí, Proyectos, Experiencia, Stack, Blog, CV).',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'label',
+                      type: 'text',
+                      label: 'Etiqueta',
+                      required: true,
+                      localized: true,
+                      admin: { width: '40%' },
+                    },
+                    {
+                      name: 'href',
+                      type: 'text',
+                      label: 'Ruta / Ancla (ej. /#proyectos, /blog)',
+                      required: true,
+                      admin: { width: '45%' },
+                    },
+                    {
+                      name: 'enabled',
+                      type: 'checkbox',
+                      label: 'Visible',
+                      defaultValue: true,
+                      admin: { width: '15%' },
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              name: 'footerLinks',
+              type: 'array',
+              label: 'Enlaces del pie de página (Footer)',
+              admin: {
+                description:
+                  'Si se deja vacío, el footer muestra Sobre mí, Proyectos, Experiencia, Blog y CV.',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'label',
+                      type: 'text',
+                      label: 'Etiqueta',
+                      required: true,
+                      localized: true,
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'href',
+                      type: 'text',
+                      label: 'Ruta / Ancla',
+                      required: true,
+                      admin: { width: '50%' },
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              name: 'footerNote',
+              type: 'text',
+              label: 'Nota del pie de página (opcional)',
+              localized: true,
+              admin: {
+                description: 'Reemplaza la línea de derechos reservados si deseas un texto personalizado.',
+              },
             },
           ],
         },

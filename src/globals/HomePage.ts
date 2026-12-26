@@ -9,6 +9,10 @@ import { ContactBlock } from '../blocks/ContactBlock'
 export const HomePage: GlobalConfig = {
   slug: 'home-page',
   label: 'Página de Inicio (Page Builder)',
+  admin: {
+    group: 'Sistema & Configuración',
+    hidden: true,
+  },
   fields: [
     {
       name: 'layout',

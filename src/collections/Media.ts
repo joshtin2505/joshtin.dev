@@ -1,9 +1,25 @@
 import type { CollectionConfig } from 'payload'
+import { publicRead, authenticatedUser } from '../lib/payload/access'
+import { revalidateCollectionHook, revalidateDeleteHook } from '../lib/payload/revalidate'
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  labels: {
+    singular: 'Archivo Multimedia',
+    plural: 'Multimedia',
+  },
+  admin: {
+    group: 'Sistema & Configuración',
+  },
   access: {
-    read: () => true,
+    read: publicRead,
+    create: authenticatedUser,
+    update: authenticatedUser,
+    delete: authenticatedUser,
+  },
+  hooks: {
+    afterChange: [revalidateCollectionHook],
+    afterDelete: [revalidateDeleteHook],
   },
   upload: {
     staticDir: 'public/media',
