@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { ImageResponse } from 'next/og'
 
 export const size = {
@@ -7,6 +9,10 @@ export const size = {
 export const contentType = 'image/png'
 
 export default function Icon() {
+  const avatarPath = path.join(process.cwd(), 'public', 'media', 'Avatar.jpg')
+  const avatarData = fs.readFileSync(avatarPath).toString('base64')
+  const avatarSrc = `data:image/jpeg;base64,${avatarData}`
+
   return new ImageResponse(
     (
       <div
@@ -16,17 +22,24 @@ export default function Icon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
+          borderRadius: 9999,
+          overflow: 'hidden',
           background: '#090D14',
-          borderRadius: 7,
           border: '1.5px solid #3B82F6',
-          color: '#60A5FA',
-          fontSize: 16,
-          fontWeight: 800,
-          letterSpacing: -1,
-          fontFamily: 'monospace',
         }}
       >
-        {'</>'}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={avatarSrc}
+          alt="Justin Castro Perez"
+          width={32}
+          height={32}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+          }}
+        />
       </div>
     ),
     { ...size }

@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { ImageResponse } from 'next/og'
 
 export const size = {
@@ -7,6 +9,10 @@ export const size = {
 export const contentType = 'image/png'
 
 export default function AppleIcon() {
+  const avatarPath = path.join(process.cwd(), 'public', 'media', 'Avatar.jpg')
+  const avatarData = fs.readFileSync(avatarPath).toString('base64')
+  const avatarSrc = `data:image/jpeg;base64,${avatarData}`
+
   return new ImageResponse(
     (
       <div
@@ -16,35 +22,22 @@ export default function AppleIcon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(135deg, #0B111C 0%, #090D14 100%)',
           borderRadius: 36,
+          overflow: 'hidden',
+          background: '#090D14',
           border: '4px solid #3B82F6',
-          position: 'relative',
         }}
       >
-        <div
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={avatarSrc}
+          alt="Justin Castro Perez"
+          width={180}
+          height={180}
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#F8FAFC',
-            fontSize: 78,
-            fontWeight: 800,
-            letterSpacing: -4,
-            fontFamily: 'monospace',
-          }}
-        >
-          {'</>'}
-        </div>
-        <div
-          style={{
-            position: 'absolute',
-            bottom: 24,
-            right: 28,
-            width: 18,
-            height: 18,
-            borderRadius: 9999,
-            background: '#F59E0B',
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
           }}
         />
       </div>
