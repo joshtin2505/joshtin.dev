@@ -212,7 +212,7 @@ const ES_DICTIONARY: UiDictionary = {
   },
   about: {
     defaultTitle: 'Sobre Mí',
-    defaultSubtitle: 'Desarrollo web, modernización y automatización con enfoque en producto.',
+    defaultSubtitle: 'Desarrollo web, producto de cero a producción y automatización práctica.',
     metricsHeading: 'Cifras destacadas',
     snapshotHeading: 'Perfil técnico',
     snapshotFocusLabel: 'Enfoque',
@@ -220,7 +220,7 @@ const ES_DICTIONARY: UiDictionary = {
     snapshotStatusLabel: 'Estado',
     snapshotStackLabel: 'Herramientas base',
     fallbackBio:
-      'Ingeniero de software orientado a producto: aplicaciones web, modernización de sistemas y automatización con IA.',
+      'Ingeniero de software curioso y enfocado en producto: desarrollo web de cero a producción, automatizaciones y optimización con apoyo de IA.',
   },
   projects: {
     defaultTitle: 'Proyectos',
@@ -245,7 +245,7 @@ const ES_DICTIONARY: UiDictionary = {
   },
   experience: {
     defaultTitle: 'Experiencia',
-    defaultSubtitle: 'Desarrollo web, migraciones empresariales y consultoría tecnológica.',
+    defaultSubtitle: 'Desarrollo web, arquitectura de producto y consultoría tecnológica.',
     present: 'Presente',
     current: 'Actual',
     parallelCurrent: 'En paralelo · Actual',
@@ -254,7 +254,7 @@ const ES_DICTIONARY: UiDictionary = {
   },
   stack: {
     defaultTitle: 'Stack & Herramientas',
-    defaultSubtitle: 'Tecnologías que uso a diario para construir, migrar y automatizar.',
+    defaultSubtitle: 'Herramientas que uso para construir, optimizar y automatizar software.',
     all: 'Todas',
     viewAll: (n) => `Ver todo el stack (${n})`,
     collapse: 'Compactar vista',
@@ -287,7 +287,7 @@ const ES_DICTIONARY: UiDictionary = {
   },
   blog: {
     defaultTitle: 'Notas Técnicas',
-    defaultSubtitle: 'Apuntes sobre ingeniería de software, migraciones y flujos con IA.',
+    defaultSubtitle: 'Apuntes sobre ingeniería web, optimización y flujos con IA.',
     viewAll: 'Ver todos',
     readArticle: 'Leer artículo',
     readFullArticle: 'Leer artículo completo',
@@ -418,7 +418,7 @@ const EN_DICTIONARY: UiDictionary = {
   },
   about: {
     defaultTitle: 'About',
-    defaultSubtitle: 'Product engineering, system modernization, and practical automation.',
+    defaultSubtitle: 'Web engineering, zero-to-production products, and practical automation.',
     metricsHeading: 'Key highlights',
     snapshotHeading: 'Engineering snapshot',
     snapshotFocusLabel: 'Focus',
@@ -426,7 +426,7 @@ const EN_DICTIONARY: UiDictionary = {
     snapshotStatusLabel: 'Status',
     snapshotStackLabel: 'Core tools',
     fallbackBio:
-      'Software engineer building web products, modernizing legacy systems, and automating workflows with AI.',
+      'Curious, product-minded software engineer building web products from scratch, automating workflows, and optimizing performance with AI.',
   },
   projects: {
     defaultTitle: 'Projects',
@@ -451,7 +451,7 @@ const EN_DICTIONARY: UiDictionary = {
   },
   experience: {
     defaultTitle: 'Experience',
-    defaultSubtitle: 'Web development, enterprise migrations, and technical consulting.',
+    defaultSubtitle: 'Web development, product architecture, and technical consulting.',
     present: 'Present',
     current: 'Current',
     parallelCurrent: 'Parallel · Current',
@@ -460,7 +460,7 @@ const EN_DICTIONARY: UiDictionary = {
   },
   stack: {
     defaultTitle: 'Stack & Tools',
-    defaultSubtitle: 'Technologies I use to build, migrate, and automate software.',
+    defaultSubtitle: 'Tools I use to build, optimize, and automate software.',
     all: 'All',
     viewAll: (n) => `View full stack (${n})`,
     collapse: 'Collapse view',
@@ -491,7 +491,7 @@ const EN_DICTIONARY: UiDictionary = {
   },
   blog: {
     defaultTitle: 'Technical Notes',
-    defaultSubtitle: 'Short notes on software engineering, migrations, and AI workflows.',
+    defaultSubtitle: 'Short notes on web engineering, optimization, and AI workflows.',
     viewAll: 'View all',
     readArticle: 'Read article',
     readFullArticle: 'Read full article',

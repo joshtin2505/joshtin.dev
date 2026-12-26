@@ -27,19 +27,19 @@ const geistMono = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL('https://joshtin.tech'),
   title: {
-    default: 'Justin Castro Perez | Software Developer & Frontend Engineer',
+    default: 'Justin Castro Perez | Software Engineer · Desarrollo Web, Producto & IA',
     template: '%s | Justin Castro Perez'
   },
   description:
-    'Portafolio profesional de Justin Castro Perez (Joshtin). Desarrollador de software enfocado en crear soluciones web escalables con Next.js, TypeScript y Tailwind CSS.',
+    'Portafolio de Justin Castro Perez (Joshtin). Desarrollo web de cero a producción, automatización de procesos y optimización de software con apoyo de IA.',
   alternates: {
     canonical: '/'
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Justin Castro Perez | Software Developer',
+    title: 'Justin Castro Perez | Software Engineer',
     description:
-      'Portafolio profesional de Justin Castro Perez (Joshtin). Desarrollo de soluciones web con Next.js, TypeScript y Tailwind CSS.',
+      'Desarrollo web de cero a producción, automatización de procesos y optimización de software con apoyo de IA.',
     creator: '@joshtin2505',
     site: '@joshtin2505',
     images: ['/mockups/joshtinc.png']
@@ -48,9 +48,9 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'es_CO',
     url: 'https://joshtin.tech',
-    title: 'Justin Castro Perez | Software Developer & Frontend Engineer',
+    title: 'Justin Castro Perez | Software Engineer · Desarrollo Web, Producto & IA',
     description:
-      'Portafolio profesional de Justin Castro Perez (Joshtin). Desarrollo de soluciones web con Next.js, TypeScript y Tailwind CSS.',
+      'Desarrollo web de cero a producción, automatización de procesos y optimización de software con apoyo de IA.',
     siteName: 'Joshtin.tech',
     images: [
       {
