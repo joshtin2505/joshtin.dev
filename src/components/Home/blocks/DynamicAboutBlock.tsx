@@ -66,12 +66,16 @@ export function DynamicAboutBlock({
   const columnOffsetY = useTransform(scrollYProgress, [0, 1], [12, -12])
   const displayTitle = title || block?.title || siteSettings?.aboutTitle || dict.about.defaultTitle
   const displayBio = fullBio !== undefined ? fullBio : siteSettings?.fullBio
-  const displayMetrics = metrics && metrics.length > 0 ? metrics : siteSettings?.metrics || []
+  const shouldShowMetrics = block?.showMetrics !== false
+  const displayMetrics = shouldShowMetrics
+    ? metrics && metrics.length > 0
+      ? metrics
+      : siteSettings?.metrics || []
+    : []
 
   const snapshotFocus = siteSettings?.jobTitle?.replace(/\s*\|\s*/g, ' · ').trim() || ''
   const snapshotLocation = siteSettings?.location?.trim() || ''
   const snapshotAvailability = siteSettings?.availability || ''
-  const snapshotSkills = (siteSettings?.heroSkills || []).slice(0, 4)
 
   const availabilityMeta = React.useMemo(() => {
     if (!snapshotAvailability) return null
@@ -93,9 +97,7 @@ export function DynamicAboutBlock({
     }
   }, [snapshotAvailability, dict.hero])
 
-  const hasSnapshot = Boolean(
-    snapshotFocus || snapshotLocation || availabilityMeta || snapshotSkills.length > 0
-  )
+  const hasSnapshot = Boolean(snapshotFocus || snapshotLocation || availabilityMeta)
 
   // Only render if there is biography or metrics content
   if (!displayBio && displayMetrics.length === 0) {
@@ -249,24 +251,6 @@ export function DynamicAboutBlock({
                           aria-hidden="true"
                         />
                         <span>{availabilityMeta.label}</span>
-                      </dd>
-                    </div>
-                  )}
-
-                  {snapshotSkills.length > 0 && (
-                    <div className="space-y-2 pt-1">
-                      <dt className="text-[11px] font-mono uppercase tracking-[0.06em] text-muted-foreground">
-                        {dict.about.snapshotStackLabel}
-                      </dt>
-                      <dd className="flex flex-wrap gap-1.5">
-                        {snapshotSkills.map((skill) => (
-                          <span
-                            key={skill.id || skill.name}
-                            className="inline-flex items-center rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[11px] font-mono font-medium text-foreground"
-                          >
-                            {skill.name}
-                          </span>
-                        ))}
                       </dd>
                     </div>
                   )}
