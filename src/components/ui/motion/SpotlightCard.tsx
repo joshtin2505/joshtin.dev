@@ -11,7 +11,7 @@ interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function SpotlightCard({
   children,
-  spotlightColor = 'rgba(16, 185, 129, 0.14)',
+  spotlightColor = 'rgba(59, 130, 246, 0.11)',
   className,
   ...props
 }: SpotlightCardProps) {
@@ -40,7 +40,7 @@ export function SpotlightCard({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-border/60 bg-card/70 backdrop-blur-md transition-all duration-300 hover:border-border/90',
+        'relative overflow-hidden rounded-xl border border-border/80 bg-card transition-colors duration-300 hover:border-primary/40',
         className
       )}
       {...props}

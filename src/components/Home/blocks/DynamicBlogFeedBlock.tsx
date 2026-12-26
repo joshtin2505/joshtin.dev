@@ -1,111 +1,177 @@
-import { BookOpen, Calendar, Clock, ArrowRight } from 'lucide-react'
-import { Card, CardContent, CardFooter } from '@/components/ui/card'
+import Link from 'next/link'
+import { ArrowRight, BookOpen, Calendar, Clock } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
-import Link from 'next/link'
+import { Reveal, SpotlightCard } from '@/components/ui/motion'
+import { getDictionary } from '@/lib/i18n/dictionary'
 import { cn } from '@/lib/utils'
-import type { BlogPostItem } from '@/lib/payload/queries'
+import type { BlogPostItem, Locale } from '@/lib/payload/queries'
 
 interface DynamicBlogFeedBlockProps {
   block: {
     title?: string
     subtitle?: string
     limit?: number
+    blockSettings?: {
+      anchorId?: string
+    }
   }
   posts: BlogPostItem[]
+  locale?: Locale
 }
 
-export function DynamicBlogFeedBlock({ block, posts }: DynamicBlogFeedBlockProps) {
-  const displayTitle = block.title || 'Artículos y Experiencias'
-  const displaySubtitle =
-    block.subtitle ||
-    'Notas técnicas, lecciones aprendidas y reflexiones sobre desarrollo de software y arquitectura web.'
+export function DynamicBlogFeedBlock({
+  block,
+  posts,
+  locale = 'es',
+}: DynamicBlogFeedBlockProps) {
+  const dict = getDictionary(locale)
+  const displayTitle = block.title || dict.blog.defaultTitle
+  const displaySubtitle = block.subtitle || dict.blog.defaultSubtitle
+  const anchorId = block.blockSettings?.anchorId || 'blog'
+  const dateLocale = locale === 'en' ? 'en-US' : 'es-ES'
 
   return (
-    <section id="blog" className="max-w-5xl mx-auto px-4 py-16 scroll-mt-20">
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <div className="flex items-center gap-2 mb-2 text-primary font-mono text-xs uppercase tracking-wider">
-            <BookOpen className="size-4" />
-            <span>Blog Técnico</span>
+    <section
+      id={anchorId}
+      data-block="05 :: BLOG_FEED"
+      className="max-w-5xl mx-auto px-4 py-16 scroll-mt-20 border-t border-border/50"
+    >
+      <Reveal direction="up">
+        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <h2 className="text-3xl font-display font-bold tracking-[-0.03em] text-foreground sm:text-4xl">
+              {displayTitle}
+            </h2>
+            <p className="mt-3 font-sans text-sm sm:text-base text-muted-foreground leading-relaxed">
+              {displaySubtitle}
+            </p>
           </div>
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            {displayTitle}
-          </h2>
-        </div>
-        <Link
-          href="/blog"
-          className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'hidden sm:inline-flex gap-1.5 text-xs font-mono')}
-        >
-          <span>Ver todos</span>
-          <ArrowRight className="size-3.5" />
-        </Link>
-      </div>
 
-      <p className="text-muted-foreground text-sm max-w-2xl mb-8 leading-relaxed font-sans">
-        {displaySubtitle}
-      </p>
+          <Link
+            href="/blog"
+            className={cn(
+              buttonVariants({ variant: 'ghost', size: 'sm' }),
+              'shrink-0 self-start sm:self-auto gap-1.5 text-xs font-mono hover:text-primary'
+            )}
+          >
+            <span>{dict.blog.viewAll}</span>
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      </Reveal>
 
       {posts.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {posts.map((post) => (
-            <Card
-              key={post.id}
-              className="flex flex-col justify-between border border-border bg-card/60 backdrop-blur-sm transition-all hover:border-primary/20 hover:shadow-md"
-            >
-              <CardContent className="p-5 space-y-3">
-                <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
-                  <span className="inline-flex items-center gap-1">
-                    <Calendar className="size-3" />
-                    {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('es-ES', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Reciente'}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="size-3" />
-                    {post.readTime} min
-                  </span>
-                </div>
+          {posts.map((post, index) => {
+            const categoryLabel = post.category
+              ? dict.blog.categories[post.category] || post.category
+              : null
 
-                <h3 className="text-base font-semibold text-foreground tracking-tight line-clamp-2">
-                  <Link href={`/blog/${post.slug}`} className="hover:text-primary transition-colors">
-                    {post.title}
-                  </Link>
-                </h3>
-
-                <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">
-                  {post.excerpt}
-                </p>
-
-                {post.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {post.tags.slice(0, 3).map((tag) => (
-                      <Badge key={tag} variant="secondary" className="text-[10px] py-0 px-2 font-mono">
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-
-              <CardFooter className="p-5 pt-0">
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1"
+            return (
+              <Reveal
+                key={post.id}
+                direction="up"
+                delay={Math.min(index * 0.06, 0.24)}
+                className="h-full"
+              >
+                <SpotlightCard
+                  spotlightColor="rgba(59, 130, 246, 0.11)"
+                  className={cn(
+                    'group h-full rounded-xl border border-border/80 bg-card/90 backdrop-blur-sm',
+                    'transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/45',
+                    '[&>div:last-child]:flex [&>div:last-child]:h-full [&>div:last-child]:flex-col'
+                  )}
                 >
-                  <span>Leer artículo</span>
-                  <ArrowRight className="size-3" />
-                </Link>
-              </CardFooter>
-            </Card>
-          ))}
+                  <article className="flex h-full flex-col p-6">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground font-mono">
+                      <span className="inline-flex items-center gap-1 tabular-nums">
+                        <Calendar className="size-3" aria-hidden="true" />
+                        {post.publishedAt
+                          ? new Date(post.publishedAt).toLocaleDateString(dateLocale, {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric',
+                            })
+                          : dict.blog.recent}
+                      </span>
+                      <span className="inline-flex items-center gap-1 tabular-nums">
+                        <Clock className="size-3" aria-hidden="true" />
+                        {post.readTime} {dict.blog.minRead}
+                      </span>
+                    </div>
+
+                    {categoryLabel && (
+                      <div className="mb-2.5">
+                        <Badge
+                          variant="secondary"
+                          className="border border-amber-500/30 bg-amber-500/10 font-mono text-[11px] font-medium text-amber-800 dark:text-amber-300"
+                        >
+                          {categoryLabel}
+                        </Badge>
+                      </div>
+                    )}
+
+                    <h3 className="font-display text-lg font-bold text-foreground tracking-[-0.025em] line-clamp-2">
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        className="hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                      >
+                        {post.title}
+                      </Link>
+                    </h3>
+
+                    <p className="mt-2.5 font-sans text-sm text-muted-foreground leading-relaxed line-clamp-3">
+                      {post.excerpt}
+                    </p>
+
+                    <div className="mt-auto space-y-4 pt-5">
+                      {post.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {post.tags.slice(0, 3).map((tag) => (
+                            <Badge
+                              key={tag}
+                              variant="secondary"
+                              className="text-[11px] py-0 px-2 font-mono"
+                            >
+                              {tag}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="border-t border-border/60 pt-4">
+                        <Link
+                          href={`/blog/${post.slug}`}
+                          className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                        >
+                          <span>{dict.blog.readArticle}</span>
+                          <ArrowRight className="size-3.5" aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                </SpotlightCard>
+              </Reveal>
+            )
+          })}
         </div>
       ) : (
-        <div className="p-8 rounded-xl border border-dashed border-border text-center bg-card/30">
-          <BookOpen className="size-8 mx-auto text-muted-foreground/60 mb-3" />
-          <p className="text-sm text-foreground font-medium">Próximamente artículos técnicos</p>
-          <p className="text-xs text-muted-foreground mt-1 max-w-md mx-auto">
-            Actualmente documentando aprendizajes y casos prácticos sobre Next.js, Payload CMS y arquitecturas modernas.
-          </p>
-        </div>
+        <Reveal direction="up" delay={0.08}>
+          <div className="flex items-start gap-4 rounded-xl border border-border/80 bg-card/80 px-6 py-5 backdrop-blur-sm">
+            <div className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
+              <BookOpen className="size-4" aria-hidden="true" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-display text-base font-bold tracking-[-0.02em] text-foreground">
+                {dict.blog.comingSoonTitle}
+              </h3>
+              <p className="font-sans text-sm text-muted-foreground leading-relaxed">
+                {dict.blog.comingSoonBody}
+              </p>
+            </div>
+          </div>
+        </Reveal>
       )}
     </section>
   )

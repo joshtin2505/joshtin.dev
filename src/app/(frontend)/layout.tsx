@@ -1,8 +1,17 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
+import { Bricolage_Grotesque } from 'next/font/google'
 import '../globals.css'
 import { Providers } from './Providers'
 import cvJson from '@/mocks/cv.json'
+import { getServerLocale } from '@/lib/i18n/locale'
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-display',
+  display: 'swap',
+})
 
 const geistSans = localFont({
   src: '../fonts/GeistVF.woff',
@@ -69,19 +78,20 @@ export const metadata: Metadata = {
   }
 }
 
-export default function RootLayout({
-  children
+export default async function RootLayout({
+  children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
   const { basics } = cvJson
+  const locale = await getServerLocale()
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <link rel="icon" href={basics.image} />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} font-sans antialiased`}
       >
         <Providers>{children}</Providers>
       </body>

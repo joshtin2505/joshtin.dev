@@ -1,12 +1,15 @@
-import { RocketIcon, Code2, ExternalLink } from 'lucide-react'
-import { Card, CardContent, CardFooter } from '@/components/ui/card'
+import Image from 'next/image'
+import Link from 'next/link'
+import { ExternalLink, Lock } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { Github } from '@/components/icon'
-import Image from 'next/image'
-import Link from 'next/link'
+import { Reveal, SpotlightCard } from '@/components/ui/motion'
+import { getDictionary } from '@/lib/i18n/dictionary'
 import { cn } from '@/lib/utils'
-import type { ProjectItem } from '@/lib/payload/queries'
+import type { Locale, ProjectItem } from '@/lib/payload/queries'
+import { ProjectArchitecturePreview } from './ProjectArchitecturePreview'
+import { ProjectQuickView } from './ProjectQuickView'
 
 interface DynamicProjectsBlockProps {
   block?: {
@@ -14,132 +17,397 @@ interface DynamicProjectsBlockProps {
     subtitle?: string
     limit?: number
     onlyFeatured?: boolean
+    blockSettings?: {
+      spacing?: string
+      backgroundVariant?: string
+      anchorId?: string
+    }
   }
   projects: ProjectItem[]
   title?: string
   subtitle?: string
+  locale?: Locale
 }
 
-export function DynamicProjectsBlock({ block, projects, title, subtitle }: DynamicProjectsBlockProps) {
-  const displayTitle = title || block?.title || 'Proyectos Destacados'
-  const displaySubtitle =
-    subtitle ||
-    block?.subtitle ||
-    'Selección de aplicaciones web, herramientas y productos desarrollados con foco en rendimiento, escalabilidad y experiencia de usuario.'
+function cleanSummary(text: string): string {
+  return text.replace(/\?\?+$/, '').trim()
+}
+
+function getSecondarySpanClass(secondaryIndex: number, secondaryTotal: number): string {
+  if (secondaryTotal === 1) return 'lg:col-span-12'
+
+  const isLastOdd = secondaryTotal % 2 === 1 && secondaryIndex === secondaryTotal - 1
+  if (isLastOdd) return 'lg:col-span-12'
+
+  const rowIndex = Math.floor(secondaryIndex / 2)
+  const isFirstInRow = secondaryIndex % 2 === 0
+
+  if (rowIndex % 2 === 0) {
+    return isFirstInRow ? 'lg:col-span-7' : 'lg:col-span-5'
+  }
+  return isFirstInRow ? 'lg:col-span-5' : 'lg:col-span-7'
+}
+
+export function DynamicProjectsBlock({
+  block,
+  projects,
+  title,
+  subtitle,
+  locale = 'es',
+}: DynamicProjectsBlockProps) {
+  const dict = getDictionary(locale)
+  const displayTitle = title || block?.title || dict.projects.defaultTitle
+  const displaySubtitle = subtitle || block?.subtitle || dict.projects.defaultSubtitle
+  const anchorId = block?.blockSettings?.anchorId || 'proyectos'
+  const countLabel = dict.projects.selectedCount(projects.length)
+  const screenshotAltPrefix =
+    locale === 'en' ? 'Screenshot of project' : 'Captura del proyecto'
 
   return (
-    <section id="proyectos" className="max-w-5xl mx-auto px-4 py-16 scroll-mt-20">
-      <div className="flex items-center gap-2 mb-2 text-primary font-mono text-xs uppercase tracking-wider">
-        <RocketIcon className="size-4" />
-        <span>Portafolio</span>
-      </div>
-      <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl mb-4">
-        {displayTitle}
-      </h2>
-      <p className="text-muted-foreground text-sm max-w-2xl mb-8 leading-relaxed font-sans">
-        {displaySubtitle}
-      </p>
+    <section
+      id={anchorId}
+      data-block="02 :: BENTO_PROJECTS"
+      className="max-w-5xl mx-auto px-4 py-16 scroll-mt-20 border-t border-border/50"
+    >
+      <Reveal direction="up">
+        <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <h2 className="text-3xl font-display font-bold tracking-[-0.03em] text-foreground sm:text-4xl">
+              {displayTitle}
+            </h2>
+            <p className="mt-3 font-sans text-sm sm:text-base text-muted-foreground leading-relaxed">
+              {displaySubtitle}
+            </p>
+          </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 justify-items-center">
-        {projects.length > 0 ? (
-          projects.map((project) => (
-            <Card
-              key={project.id}
-              className="group flex flex-col w-full max-w-sm overflow-hidden rounded-xl border border-border/80 bg-card/60 backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-emerald-500/40 hover:shadow-[0_0_25px_-5px_rgba(16,185,129,0.18)] dark:hover:shadow-[0_0_35px_-5px_rgba(16,185,129,0.25)]"
-            >
-              <div className="relative w-full h-48 bg-muted overflow-hidden flex items-center justify-center">
-                {project.imageUrl ? (
-                  <Image
-                    height={225}
-                    width={384}
-                    src={project.imageUrl}
-                    alt={`Captura del proyecto ${project.title}`}
-                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="flex flex-col items-center justify-center text-muted-foreground gap-2 p-4 text-center">
-                    <Code2 className="size-10 stroke-1 opacity-70 group-hover:text-emerald-500 transition-colors duration-300" />
-                    <span className="text-xs font-mono">Proyecto FullStack</span>
-                  </div>
-                )}
-                {/* Subtle dark gradient overlay on hover */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+          {projects.length > 0 && (
+            <div className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+              {countLabel}
+            </div>
+          )}
+        </div>
+      </Reveal>
 
-                {project.featured && (
-                  <div className="absolute top-2.5 right-2.5 z-10">
-                    <Badge
-                      variant="secondary"
-                      className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs gap-1.5 shadow-[0_0_12px_-2px_rgba(16,185,129,0.3)] backdrop-blur-md"
-                    >
-                      <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_6px_#10B981]" />
-                      Destacado
-                    </Badge>
-                  </div>
-                )}
-              </div>
+      {projects.length > 0 ? (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {projects.map((project, index) => {
+            const summary = cleanSummary(project.summary || '')
+            const isSpotlight = index === 0
+            const isWideSecondary =
+              !isSpotlight &&
+              projects.length > 1 &&
+              getSecondarySpanClass(index - 1, projects.length - 1) === 'lg:col-span-12'
 
-              <CardContent className="space-y-3 p-5 flex-1 flex flex-col justify-between">
-                <div>
-                  <h3 className="text-lg font-semibold text-foreground tracking-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors duration-200">
-                    {project.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed line-clamp-3">
-                    {project.summary}
-                  </p>
-                </div>
-
-                <div className="space-y-3 pt-2">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.techStack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono bg-muted/70 text-muted-foreground border border-border/60 group-hover:border-emerald-500/20 transition-colors duration-200"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </CardContent>
-
-              <CardFooter className="p-5 pt-0 flex gap-2">
-                {project.liveUrl && (
-                  <Link
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
+            if (isSpotlight || isWideSecondary) {
+              return (
+                <Reveal
+                  key={project.id}
+                  direction="up"
+                  delay={Math.min(index * 0.06, 0.24)}
+                  className="lg:col-span-12"
+                >
+                  <SpotlightCard
+                    spotlightColor="rgba(59, 130, 246, 0.11)"
                     className={cn(
-                      buttonVariants({ variant: 'outline', size: 'sm' }),
-                      'flex-1 text-xs gap-1.5 hover:border-emerald-500/40 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/5 hover:shadow-[0_0_12px_-3px_rgba(16,185,129,0.2)] transition-all duration-200'
+                      'group rounded-xl border border-border/80 bg-card/90 backdrop-blur-sm',
+                      'transition-colors duration-300 ease-out hover:border-primary/45'
                     )}
-                    aria-label={`Ver demo en vivo de ${project.title}`}
                   >
-                    <ExternalLink className="size-3.5" />
-                    <span>Demo</span>
-                  </Link>
-                )}
-                {project.githubUrl && (
-                  <Link
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className={cn(
-                      buttonVariants({ variant: 'outline', size: 'sm' }),
-                      'flex-1 text-xs gap-1.5 hover:border-emerald-500/40 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/5 hover:shadow-[0_0_12px_-3px_rgba(16,185,129,0.2)] transition-all duration-200'
-                    )}
-                    aria-label={`Ver código fuente de ${project.title}`}
-                  >
-                    <Github className="size-3.5" />
-                    <span>Código</span>
-                  </Link>
-                )}
-              </CardFooter>
-            </Card>
-          ))
-        ) : (
-          <p className="text-muted-foreground text-sm col-span-full">No hay proyectos disponibles en este momento.</p>
-        )}
-      </div>
+                    <article className="grid grid-cols-1 lg:grid-cols-12">
+                      {/* Visual / Architectural preview */}
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted/40 lg:col-span-7 lg:aspect-auto lg:min-h-[340px]">
+                        {project.imageUrl ? (
+                          <>
+                            <Image
+                              src={project.imageUrl}
+                              alt={`${screenshotAltPrefix} ${project.title}`}
+                              fill
+                              priority={isSpotlight}
+                              sizes="(max-width: 1024px) 100vw, 58vw"
+                              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
+                            />
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                          </>
+                        ) : (
+                          <ProjectArchitecturePreview project={project} size="lg" locale={locale} />
+                        )}
+
+                        {project.featured && project.imageUrl && (
+                          <div className="absolute top-3.5 left-3.5 z-10">
+                            <Badge
+                              variant="secondary"
+                              className="gap-1.5 border border-amber-500/30 bg-background/90 text-xs font-medium text-amber-800 shadow-sm backdrop-blur-md dark:bg-[#090D14]/85 dark:text-amber-300"
+                            >
+                              <span
+                                className="size-1.5 rounded-full bg-signal"
+                                aria-hidden="true"
+                              />
+                              {dict.projects.featuredBadge}
+                            </Badge>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Editorial details */}
+                      <div className="flex flex-col p-6 sm:p-8 lg:col-span-5 lg:border-l lg:border-border/60">
+                        <div className="space-y-4">
+                          <div className="flex min-h-6 items-center justify-between gap-2">
+                            <span className="font-mono text-xs text-primary tabular-nums">
+                              {isSpotlight
+                                ? dict.projects.spotlightLabel
+                                : dict.projects.secondaryFeaturedLabel}
+                            </span>
+                            {project.featured && !project.imageUrl && (
+                              <Badge
+                                variant="secondary"
+                                className="shrink-0 gap-1.5 border border-amber-500/30 bg-amber-500/10 text-xs font-medium text-amber-800 dark:text-amber-300"
+                              >
+                                <span
+                                  className="size-1.5 rounded-full bg-signal"
+                                  aria-hidden="true"
+                                />
+                                {dict.projects.featuredBadge}
+                              </Badge>
+                            )}
+                          </div>
+
+                          <div>
+                            <h3 className="text-2xl font-display font-bold tracking-[-0.03em] text-foreground transition-colors duration-200 group-hover:text-primary sm:text-3xl">
+                              {project.title}
+                            </h3>
+                            <p className="mt-3 font-sans text-sm sm:text-base leading-relaxed text-muted-foreground">
+                              {summary}
+                            </p>
+                          </div>
+
+                          {project.techStack.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {project.techStack.map((tech) => (
+                                <span
+                                  key={tech}
+                                  className="inline-flex items-center rounded-md border border-border/75 bg-muted/60 px-2.5 py-0.5 font-mono text-xs text-foreground/85"
+                                >
+                                  {tech}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="mt-auto pt-6">
+                          <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-5">
+                            <ProjectQuickView
+                              project={project}
+                              label={dict.projects.explore}
+                              locale={locale}
+                            />
+
+                            {project.liveUrl && (
+                              <Link
+                                href={project.liveUrl}
+                                target="_blank"
+                                rel="noreferrer noopener"
+                                className={cn(
+                                  buttonVariants({ variant: 'default', size: 'sm' }),
+                                  'gap-1.5 text-xs font-medium'
+                                )}
+                                aria-label={`${dict.projects.openDemoLabel} ${project.title}`}
+                              >
+                                <ExternalLink className="size-3.5" aria-hidden="true" />
+                                <span>{dict.projects.demo}</span>
+                              </Link>
+                            )}
+
+                            {project.githubUrl && (
+                              <Link
+                                href={project.githubUrl}
+                                target="_blank"
+                                rel="noreferrer noopener"
+                                className={cn(
+                                  buttonVariants({ variant: 'outline', size: 'sm' }),
+                                  'gap-1.5 text-xs hover:border-primary/45 hover:bg-primary/5 hover:text-primary'
+                                )}
+                                aria-label={`${dict.projects.openCodeLabel} ${project.title}`}
+                              >
+                                <Github className="size-3.5" aria-hidden="true" />
+                                <span>{dict.projects.code}</span>
+                              </Link>
+                            )}
+
+                            {!project.liveUrl && !project.githubUrl && (
+                              <span className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-border/75 bg-muted/45 px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
+                                <Lock className="size-3 shrink-0" aria-hidden="true" />
+                                <span>{dict.projects.privateProject}</span>
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  </SpotlightCard>
+                </Reveal>
+              )
+            }
+
+            const colSpanClass = getSecondarySpanClass(index - 1, projects.length - 1)
+            const isNarrow = colSpanClass === 'lg:col-span-5'
+
+            return (
+              <Reveal
+                key={project.id}
+                direction="up"
+                delay={Math.min(index * 0.06, 0.24)}
+                className={cn('h-full', colSpanClass)}
+              >
+                <SpotlightCard
+                  spotlightColor="rgba(59, 130, 246, 0.11)"
+                  className={cn(
+                    'group h-full rounded-xl border border-border/80 bg-card/90 backdrop-blur-sm',
+                    'transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/45',
+                    '[&>div:last-child]:flex [&>div:last-child]:h-full [&>div:last-child]:flex-col'
+                  )}
+                >
+                  <article className="flex h-full flex-col">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border/60 bg-muted/40">
+                      {project.imageUrl ? (
+                        <>
+                          <Image
+                            src={project.imageUrl}
+                            alt={`${screenshotAltPrefix} ${project.title}`}
+                            fill
+                            sizes={
+                              isNarrow
+                                ? '(max-width: 1024px) 100vw, 42vw'
+                                : '(max-width: 1024px) 100vw, 58vw'
+                            }
+                            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transform-none motion-reduce:transition-none"
+                          />
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                        </>
+                      ) : (
+                        <ProjectArchitecturePreview
+                          project={project}
+                          size={isNarrow ? 'sm' : 'md'}
+                          locale={locale}
+                        />
+                      )}
+
+                      {project.featured && project.imageUrl && (
+                        <div className="absolute top-3 right-3 z-10">
+                          <Badge
+                            variant="secondary"
+                            className="gap-1.5 border border-amber-500/30 bg-background/90 text-xs font-medium text-amber-800 shadow-sm backdrop-blur-md dark:bg-[#090D14]/85 dark:text-amber-300"
+                          >
+                            <span
+                              className="size-1.5 rounded-full bg-signal"
+                              aria-hidden="true"
+                            />
+                            {dict.projects.featuredBadge}
+                          </Badge>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-1 flex-col p-6">
+                      <div className="space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-xl font-display font-bold tracking-[-0.03em] text-foreground transition-colors duration-200 group-hover:text-primary">
+                            {project.title}
+                          </h3>
+                          {project.featured && !project.imageUrl && (
+                            <Badge
+                              variant="secondary"
+                              className="shrink-0 mt-0.5 gap-1.5 border border-amber-500/30 bg-amber-500/10 text-[11px] font-medium text-amber-800 dark:text-amber-300"
+                            >
+                              <span
+                                className="size-1.5 rounded-full bg-signal"
+                                aria-hidden="true"
+                              />
+                              {dict.projects.featuredBadge}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="font-sans text-sm leading-relaxed text-muted-foreground line-clamp-3">
+                          {summary}
+                        </p>
+                      </div>
+
+                      <div className="mt-auto space-y-4 pt-5">
+                        {project.techStack.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {project.techStack.slice(0, isNarrow ? 4 : 6).map((tech) => (
+                              <span
+                                key={tech}
+                                className="inline-flex items-center rounded-md border border-border/75 bg-muted/60 px-2 py-0.5 font-mono text-xs text-foreground/85"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                            {project.techStack.length > (isNarrow ? 4 : 6) && (
+                              <span className="inline-flex items-center rounded-md border border-border/60 bg-muted/30 px-2 py-0.5 font-mono text-xs text-muted-foreground tabular-nums">
+                                +{project.techStack.length - (isNarrow ? 4 : 6)}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">
+                          <ProjectQuickView
+                            project={project}
+                            label={dict.projects.quickView}
+                            locale={locale}
+                          />
+
+                          {project.liveUrl && (
+                            <Link
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noreferrer noopener"
+                              className={cn(
+                                buttonVariants({ variant: 'default', size: 'sm' }),
+                                'gap-1.5 text-xs font-medium'
+                              )}
+                              aria-label={`${dict.projects.openDemoLabel} ${project.title}`}
+                            >
+                              <ExternalLink className="size-3.5" aria-hidden="true" />
+                              <span>{dict.projects.demo}</span>
+                            </Link>
+                          )}
+
+                          {project.githubUrl && (
+                            <Link
+                              href={project.githubUrl}
+                              target="_blank"
+                              rel="noreferrer noopener"
+                              className={cn(
+                                buttonVariants({ variant: 'outline', size: 'sm' }),
+                                'gap-1.5 text-xs hover:border-primary/45 hover:bg-primary/5 hover:text-primary'
+                              )}
+                              aria-label={`${dict.projects.openCodeLabel} ${project.title}`}
+                            >
+                              <Github className="size-3.5" aria-hidden="true" />
+                              <span>{dict.projects.code}</span>
+                            </Link>
+                          )}
+
+                          {!project.liveUrl && !project.githubUrl && (
+                            <span className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-border/75 bg-muted/45 px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
+                              <Lock className="size-3 shrink-0" aria-hidden="true" />
+                              <span>{dict.projects.privateProject}</span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                </SpotlightCard>
+              </Reveal>
+            )
+          })}
+        </div>
+      ) : (
+        <p className="font-sans text-sm text-muted-foreground">{dict.projects.empty}</p>
+      )}
     </section>
   )
 }

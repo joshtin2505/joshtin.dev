@@ -1,8 +1,16 @@
-import { Mail, Send, MapPin } from 'lucide-react'
-import { buttonVariants } from '@/components/ui/button'
+'use client'
+
+import React from 'react'
 import Link from 'next/link'
+import { ArrowUpRight, Check, Copy, MapPin, Send } from 'lucide-react'
+import { useReducedMotion } from 'motion/react'
+import { toast } from 'sonner'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { Magnetic } from '@/components/ui/motion'
+import { SOCIAL_ICONS } from '@/lib/SocialIcons'
+import { getDictionary } from '@/lib/i18n/dictionary'
 import { cn } from '@/lib/utils'
-import type { ProfileData, SiteSettingsData } from '@/lib/payload/queries'
+import type { Locale, ProfileData, SiteSettingsData } from '@/lib/payload/queries'
 
 interface DynamicContactBlockProps {
   block?: {
@@ -22,6 +30,7 @@ interface DynamicContactBlockProps {
   callToAction?: string
   email?: string
   location?: string
+  locale?: Locale
 }
 
 export function DynamicContactBlock({
@@ -32,55 +41,240 @@ export function DynamicContactBlock({
   callToAction,
   email,
   location,
+  locale = 'es',
 }: DynamicContactBlockProps) {
-  const displayTitle = title || block?.title || '¿Tienes un proyecto en mente?'
-  const displaySubtitle =
-    callToAction ||
-    block?.subtitle ||
-    'Estoy disponible para nuevas oportunidades laborales, consultorías de ingeniería frontend y side projects de impacto.'
-  const displayEmail = email || siteSettings?.email || profile?.email || 'justin.castro.p@gmail.com'
-  const displayLocation = location || siteSettings?.location || profile?.location || 'Colombia'
+  const dict = getDictionary(locale)
+  const shouldReduceMotion = useReducedMotion()
+
+  const displayTitle = title || block?.title || dict.contact.defaultTitle
+  const displaySubtitle = callToAction || block?.subtitle || dict.contact.defaultSubtitle
+  const displayEmail =
+    email || siteSettings?.email || profile?.email || 'justin.castro.p@gmail.com'
+  const rawLocation = location || siteSettings?.location || profile?.location || ''
+  const displayLocation = rawLocation
+    ? rawLocation.includes('UTC')
+      ? rawLocation
+      : `${rawLocation} · UTC-5`
+    : 'Cartagena, CO · UTC-5'
+  const socialLinks = siteSettings?.socialLinks || profile?.socialLinks || []
+  const anchorId = block?.blockSettings?.anchorId || 'contacto'
+
+  const availability = siteSettings?.availability || profile?.availability
+  const availabilityLabel =
+    availability === 'open_to_work'
+      ? dict.hero.availabilityOpen
+      : availability === 'freelance_only'
+        ? dict.hero.availabilityFreelance
+        : availability === 'employed'
+          ? dict.hero.availabilityEmployed
+          : dict.contact.openToOpportunities
+
+  const [copied, setCopied] = React.useState(false)
+  const timeoutRef = React.useRef<number | null>(null)
+
+  React.useEffect(() => {
+    return () => {
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current)
+      }
+    }
+  }, [])
+
+  const handleCopyEmail = async () => {
+    let success = false
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(displayEmail)
+        success = true
+      } catch {
+        success = false
+      }
+    }
+
+    if (!success && typeof document !== 'undefined') {
+      try {
+        const textarea = document.createElement('textarea')
+        textarea.value = displayEmail
+        textarea.setAttribute('readonly', '')
+        textarea.style.position = 'fixed'
+        textarea.style.opacity = '0'
+        document.body.appendChild(textarea)
+        textarea.select()
+        success = document.execCommand('copy')
+        document.body.removeChild(textarea)
+      } catch {
+        success = false
+      }
+    }
+
+    if (success) {
+      setCopied(true)
+      toast.success(dict.contact.copiedAnnouncement)
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current)
+      }
+      timeoutRef.current = window.setTimeout(() => {
+        setCopied(false)
+      }, 2000)
+    } else {
+      toast.error(dict.contact.copyError)
+    }
+  }
 
   return (
-    <section id="contacto" className="max-w-5xl mx-auto px-4 py-16 scroll-mt-20">
-      <div className="p-8 sm:p-12 rounded-2xl border border-border/80 bg-gradient-to-br from-card/90 via-card/60 to-card/40 backdrop-blur-md relative overflow-hidden shadow-[0_0_30px_-10px_rgba(16,185,129,0.15)] hover:border-emerald-500/40 hover:shadow-[0_0_40px_-8px_rgba(16,185,129,0.25)] transition-all duration-500">
-        {/* Ambient background glows */}
-        <div className="absolute -top-24 -right-24 size-80 rounded-full bg-emerald-500/10 blur-[90px] pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 size-80 rounded-full bg-cyan-500/10 blur-[90px] pointer-events-none" />
+    <section
+      id={anchorId}
+      data-block="06 :: DIRECT_CONTACT"
+      className="max-w-5xl mx-auto px-4 py-16 scroll-mt-20 border-t border-border/50"
+    >
+      <div className="relative overflow-hidden rounded-xl border border-slate-800 bg-[#0C1219] text-slate-100 p-7 sm:p-10 lg:p-12 transition-colors duration-300 hover:border-slate-700 dark:border-slate-700/80 dark:bg-[#101827] dark:hover:border-slate-600">
+        {/* Subtle technical cobalt & amber washes */}
+        <div
+          className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-blue-500/12 blur-[90px]"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-24 -left-24 size-80 rounded-full bg-amber-500/8 blur-[90px]"
+          aria-hidden="true"
+        />
 
-        <div className="max-w-2xl relative z-10">
-          <div className="flex items-center gap-2 mb-2 text-primary font-mono text-xs uppercase tracking-wider">
-            <Mail className="size-4 text-emerald-500" />
-            <span>Contacto</span>
-          </div>
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Left column: primary editorial CTA */}
+          <div className="lg:col-span-7 flex flex-col justify-center">
+            <h2 className="font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+              {displayTitle}
+            </h2>
 
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl mb-4">
-            {displayTitle}
-          </h2>
+            <p className="mt-4 font-sans text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+              {displaySubtitle}
+            </p>
 
-          <p className="text-muted-foreground text-sm sm:text-base mb-8 leading-relaxed font-sans">
-            {displaySubtitle}
-          </p>
+            {/* Selectable direct email chip */}
+            <div className="mt-6 inline-flex w-fit max-w-full items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 font-mono text-xs sm:text-sm text-slate-100 select-all">
+              <span
+                className="size-2 shrink-0 rounded-full bg-blue-400"
+                aria-hidden="true"
+              />
+              <span className="truncate">{displayEmail}</span>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <Link
-              href={`mailto:${displayEmail}`}
-              className={cn(
-                buttonVariants({ size: 'default' }),
-                'gap-2 font-medium shadow-[0_0_20px_-5px_rgba(16,185,129,0.3)] hover:shadow-[0_0_25px_-3px_rgba(16,185,129,0.5)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-300'
-              )}
-              aria-label={`Enviar mensaje directo a ${displayEmail}`}
-            >
-              <Send className="size-4" />
-              <span>Enviar mensaje directo</span>
-            </Link>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Magnetic strength={0.2}>
+                <Link
+                  href={`mailto:${displayEmail}`}
+                  className={cn(
+                    buttonVariants({ size: 'default' }),
+                    'gap-2 bg-white text-[#0C1219] hover:bg-slate-100 font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0C1219] dark:focus-visible:ring-offset-[#101827]'
+                  )}
+                  aria-label={`${dict.contact.emailCta} — ${dict.contact.sendDirectLabel} ${displayEmail}`}
+                >
+                  <Send className="size-4" aria-hidden="true" />
+                  <span>{dict.contact.emailCta}</span>
+                </Link>
+              </Magnetic>
 
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
-              <MapPin className="size-4 text-emerald-500" />
-              <span>{displayLocation}</span>
+              <Magnetic strength={0.2}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleCopyEmail}
+                  className={cn(
+                    'gap-2 font-medium transition-colors duration-200 border focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0C1219] dark:focus-visible:ring-offset-[#101827]',
+                    copied
+                      ? 'border-amber-400/50 bg-amber-400/15 text-amber-200 hover:bg-amber-400/20 hover:text-amber-100'
+                      : 'border-white/20 bg-white/5 text-white hover:border-white/30 hover:bg-white/10 hover:text-white'
+                  )}
+                  aria-label={
+                    copied
+                      ? dict.contact.copiedAnnouncement
+                      : `${dict.contact.copyEmailAria} ${displayEmail}`
+                  }
+                >
+                  {copied ? (
+                    <Check className="size-4" aria-hidden="true" />
+                  ) : (
+                    <Copy className="size-4" aria-hidden="true" />
+                  )}
+                  <span>{copied ? dict.contact.emailCopied : dict.contact.copyEmail}</span>
+                </Button>
+              </Magnetic>
             </div>
           </div>
+
+          {/* Right column: availability, location, social channels & shortcut */}
+          <aside className="lg:col-span-5 flex flex-col justify-between gap-5 rounded-xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm">
+            <div className="space-y-4">
+              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-300">
+                {dict.contact.channelsHeading}
+              </div>
+
+              <div className="space-y-3 border-t border-white/10 pt-4">
+                <div className="space-y-1">
+                  <div className="font-mono text-xs text-slate-300">
+                    {dict.contact.statusLabel}
+                  </div>
+                  <div className="inline-flex items-start gap-2 font-sans text-xs sm:text-sm font-medium text-white leading-snug">
+                    <span
+                      className={cn(
+                        'mt-1.5 size-2 shrink-0 rounded-full bg-amber-400',
+                        !shouldReduceMotion && 'animate-pulse'
+                      )}
+                      aria-hidden="true"
+                    />
+                    <span>{availabilityLabel}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-start justify-between gap-3">
+                  <span className="font-mono text-xs text-slate-300 shrink-0">
+                    {dict.contact.locationLabel}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-right font-mono text-xs text-slate-100">
+                    <MapPin
+                      className="size-3.5 shrink-0 text-blue-400"
+                      aria-hidden="true"
+                    />
+                    <span>{displayLocation}</span>
+                  </span>
+                </div>
+              </div>
+
+              {socialLinks.length > 0 && (
+                <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4">
+                  {socialLinks.map(({ network, url }) => {
+                    const Icon = SOCIAL_ICONS[network]
+                    return (
+                      <Link
+                        key={network}
+                        href={url}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        aria-label={`${dict.hero.visitProfileLabel} ${network}`}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 font-mono text-xs font-medium text-slate-100 transition-colors hover:border-blue-400/60 hover:bg-blue-400/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0C1219] dark:focus-visible:ring-offset-[#101827]"
+                      >
+                        {Icon && <Icon className="size-3.5" aria-hidden="true" />}
+                        <span>{network}</span>
+                        <ArrowUpRight className="size-3 opacity-80" aria-hidden="true" />
+                      </Link>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs text-slate-300">
+              <span className="font-sans">{dict.contact.shortcutHint}</span>
+              <kbd className="rounded border border-white/20 bg-white/10 px-2 py-0.5 font-mono text-[11px] font-medium text-white">
+                Ctrl + K
+              </kbd>
+            </div>
+          </aside>
         </div>
+
+        <span role="status" aria-live="polite" className="sr-only">
+          {copied ? `${dict.contact.copiedAnnouncement}: ${displayEmail}` : ''}
+        </span>
       </div>
     </section>
   )

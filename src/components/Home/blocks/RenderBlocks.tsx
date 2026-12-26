@@ -1,5 +1,6 @@
 import React from 'react'
 import type {
+  Locale,
   PageBlock,
   SiteSettingsData,
   ProjectItem,
@@ -22,6 +23,7 @@ interface RenderBlocksProps {
   experiences: ExperienceItem[]
   skillsGroups: SkillCategoryGroup[]
   posts?: BlogPostItem[]
+  locale?: Locale
 }
 
 export function RenderBlocks({
@@ -31,6 +33,7 @@ export function RenderBlocks({
   experiences,
   skillsGroups,
   posts = [],
+  locale = 'es',
 }: RenderBlocksProps) {
   if (!layout || layout.length === 0) return null
 
@@ -46,6 +49,7 @@ export function RenderBlocks({
                 key={`block-${idx}-${block.blockType}`}
                 block={block as Record<string, unknown>}
                 siteSettings={siteSettings}
+                locale={locale}
               />
             )
 
@@ -55,6 +59,7 @@ export function RenderBlocks({
                 key={`block-${idx}-${block.blockType}`}
                 block={block as Record<string, unknown>}
                 siteSettings={siteSettings}
+                locale={locale}
               />
             )
 
@@ -64,6 +69,7 @@ export function RenderBlocks({
                 key={`block-${idx}-${block.blockType}`}
                 block={block as Record<string, unknown>}
                 projects={projects}
+                locale={locale}
               />
             )
 
@@ -73,6 +79,7 @@ export function RenderBlocks({
                 key={`block-${idx}-${block.blockType}`}
                 block={block as Record<string, unknown>}
                 experiences={experiences}
+                locale={locale}
               />
             )
 
@@ -82,6 +89,8 @@ export function RenderBlocks({
                 key={`block-${idx}-${block.blockType}`}
                 block={block as Record<string, unknown>}
                 skillsGroups={skillsGroups}
+                projects={projects}
+                locale={locale}
               />
             )
 
@@ -91,6 +100,7 @@ export function RenderBlocks({
                 key={`block-${idx}-${block.blockType}`}
                 block={block as Record<string, unknown>}
                 siteSettings={siteSettings}
+                locale={locale}
               />
             )
 
@@ -100,6 +110,7 @@ export function RenderBlocks({
                 key={`block-${idx}-${block.blockType}`}
                 block={block as Record<string, unknown>}
                 posts={posts}
+                locale={locale}
               />
             )
 

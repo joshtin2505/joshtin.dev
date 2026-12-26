@@ -4,6 +4,7 @@ import BasicLayout from '@/components/layouts/BasicLayout'
 import { RenderBlocks } from '@/components/Home/blocks/RenderBlocks'
 import { RefreshRouteOnSave } from '@/components/payload/RefreshRouteOnSave'
 import { JsonLd } from '@/components/seo/JsonLd'
+import { getServerLocale } from '@/lib/i18n/locale'
 import {
   getSiteSettings,
   getPageBySlug,
@@ -15,16 +16,28 @@ import {
 } from '@/lib/payload/queries'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings('es')
-  const title = `${settings?.fullName || 'Justin Castro Perez'} | ${settings?.jobTitle || 'Software Developer & Frontend Engineer'}`
-  const description =
-    settings?.shortBio ||
-    'Portafolio profesional de Justin Castro Perez (Joshtin). Desarrollador de software enfocado en crear soluciones web escalables con Next.js, TypeScript y Tailwind CSS.'
-  const ogImage = settings?.avatarUrl || '/mockups/joshtinc.png'
+  const locale = await getServerLocale()
+  const settings = await getSiteSettings(locale)
+  const title =
+    settings?.seo?.metaTitle ||
+    `${settings?.fullName || 'Justin Castro Perez'} | ${settings?.jobTitle || 'Software Developer & Frontend Engineer'}`
+  const fallbackDescription =
+    locale === 'en'
+      ? 'Portfolio of Justin Castro Perez (Joshtin). Software developer focused on building scalable, accessible web applications with Next.js, TypeScript, and Tailwind CSS.'
+      : 'Portafolio profesional de Justin Castro Perez (Joshtin). Desarrollador de software enfocado en crear soluciones web escalables con Next.js, TypeScript y Tailwind CSS.'
+  const description = settings?.seo?.metaDescription || settings?.shortBio || fallbackDescription
+  const keywords = settings?.seo?.keywords
+    ? settings.seo.keywords
+        .split(',')
+        .map((k) => k.trim())
+        .filter(Boolean)
+    : undefined
+  const ogImage = settings?.seo?.ogImageUrl || settings?.avatarUrl || '/mockups/joshtinc.png'
 
   return {
     title,
     description,
+    keywords,
     alternates: {
       canonical: '/',
     },
@@ -33,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       url: 'https://joshtin.tech',
       siteName: 'Joshtin.tech',
-      locale: 'es_CO',
+      locale: locale === 'en' ? 'en_US' : 'es_CO',
       type: 'website',
       images: [
         {
@@ -55,15 +68,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
+  const locale = await getServerLocale()
   const { isEnabled: isDraft } = await draftMode()
 
   const [siteSettings, page, projects, skillsGroups, experiences, posts] = await Promise.all([
-    getSiteSettings('es'),
-    getPageBySlug('home', 'es', isDraft),
-    getProjectsData('es', 12, true),
+    getSiteSettings(locale),
+    getPageBySlug('home', locale, isDraft),
+    getProjectsData(locale, 12, true),
     getSkillsData(),
-    getExperiencesData('es', 5),
-    getPostsData('es', 3),
+    getExperiencesData(locale, 10),
+    getPostsData(locale, 3),
   ])
 
   return (
@@ -78,6 +92,7 @@ export default async function Home() {
           experiences={experiences}
           skillsGroups={skillsGroups}
           posts={posts}
+          locale={locale}
         />
       )}
     </BasicLayout>
