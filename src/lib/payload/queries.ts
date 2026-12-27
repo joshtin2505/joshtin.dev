@@ -7,14 +7,11 @@ export type Locale = 'es' | 'en'
 function resolveMediaUrl(doc: unknown): string | undefined {
   if (!doc || typeof doc !== 'object') return undefined
   const rec = doc as Record<string, unknown>
-  if (typeof rec.url === 'string' && /^https?:\/\//i.test(rec.url)) {
-    return rec.url
-  }
-  if (typeof rec.filename === 'string' && rec.filename.trim()) {
-    return `/media/${rec.filename.trim()}`
-  }
   if (typeof rec.url === 'string' && rec.url.trim()) {
     return rec.url.trim()
+  }
+  if (typeof rec.filename === 'string' && rec.filename.trim()) {
+    return `/api/media/file/${encodeURIComponent(rec.filename.trim())}`
   }
   return undefined
 }

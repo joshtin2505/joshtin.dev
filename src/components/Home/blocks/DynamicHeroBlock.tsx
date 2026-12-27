@@ -76,24 +76,18 @@ export function DynamicHeroBlock({
   const email = settings?.email || profile?.email || 'justin.castro.p@gmail.com'
   const socialLinks = settings?.socialLinks || profile?.socialLinks || []
 
-  // Safely resolve avatarUrl (prefer static /media/ or external https:// over /api/media/file/)
+  // Resolve avatarUrl (served via Payload S3 /api/media/file/... or external URL, falling back to /media/Avatar.jpg)
   let resolvedAvatarUrl =
     settings?.avatarUrl ||
     profile?.avatarUrl ||
     '/media/Avatar.jpg'
-  if (resolvedAvatarUrl.startsWith('/api/media/file/')) {
-    const filename = resolvedAvatarUrl.slice('/api/media/file/'.length).split('?')[0]
-    if (filename) resolvedAvatarUrl = `/media/${filename}`
-  }
   const rawMedia = settings as unknown as { avatar?: { filename?: string; url?: string } }
   const rawAvatar = rawMedia?.avatar
   if (rawAvatar && typeof rawAvatar === 'object') {
-    if (rawAvatar.url && /^https?:\/\//i.test(rawAvatar.url)) {
-      resolvedAvatarUrl = rawAvatar.url
-    } else if (rawAvatar.filename) {
-      resolvedAvatarUrl = `/media/${rawAvatar.filename}`
-    } else if (rawAvatar.url) {
-      resolvedAvatarUrl = rawAvatar.url
+    if (typeof rawAvatar.url === 'string' && rawAvatar.url.trim()) {
+      resolvedAvatarUrl = rawAvatar.url.trim()
+    } else if (typeof rawAvatar.filename === 'string' && rawAvatar.filename.trim()) {
+      resolvedAvatarUrl = `/api/media/file/${encodeURIComponent(rawAvatar.filename.trim())}`
     }
   }
 
