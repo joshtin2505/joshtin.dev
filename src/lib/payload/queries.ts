@@ -1111,7 +1111,10 @@ function mapPostDoc(doc: Record<string, unknown>, includeContent = false): BlogP
   if (Array.isArray(doc.tags)) {
     for (const t of doc.tags) {
       if (typeof t === 'object' && t !== null && 'tag' in t) {
-        tags.push(String((t as { tag: string }).tag))
+        const rawTag = (t as { tag?: unknown }).tag
+        if (typeof rawTag === 'string' && rawTag.trim()) {
+          tags.push(rawTag.trim())
+        }
       }
     }
   }
@@ -1211,7 +1214,7 @@ export async function getPostBySlug(slug: string, locale: Locale = 'es'): Promis
       },
       limit: 1,
       locale,
-      depth: 1,
+      depth: 2,
     })
 
     if (!res.docs || res.docs.length === 0) return null

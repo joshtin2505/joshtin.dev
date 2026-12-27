@@ -1,4 +1,6 @@
 import type { CollectionConfig } from 'payload'
+import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { CodeBlock } from '../blocks/CodeBlock'
 import { publishedOrAuthenticated, authenticatedUser } from '../lib/payload/access'
 import { revalidateCollectionHook, revalidateDeleteHook } from '../lib/payload/revalidate'
 
@@ -118,8 +120,17 @@ export const Posts: CollectionConfig = {
               label: 'Cuerpo del artículo',
               required: true,
               localized: true,
+              editor: lexicalEditor({
+                features: ({ defaultFeatures }) => [
+                  ...defaultFeatures,
+                  BlocksFeature({
+                    blocks: [CodeBlock],
+                  }),
+                ],
+              }),
               admin: {
-                description: 'Contenido completo del artículo con editor Lexical.',
+                description:
+                  'Contenido completo del artículo con editor Lexical (incluye imágenes y Bloques de Código con /code).',
               },
             },
             {
