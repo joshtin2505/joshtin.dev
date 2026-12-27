@@ -324,7 +324,12 @@ export const portfolioMcpPlugin = mcpPlugin({
             .describe('Optional manual read time in minutes (omit to auto-calculate).'),
           metaTitle: z.string().optional().describe('Optional SEO title.'),
           metaDescription: z.string().optional().describe('Optional SEO description.'),
-          publishedAt: z.string().optional().describe('Optional ISO date string.'),
+          publishedAt: z
+            .string()
+            .optional()
+            .describe(
+              'Optional ISO date string. Pass a future ISO timestamp (with publish: true) to schedule automatic publication — the post stays hidden until publishedAt is reached.'
+            ),
           locale: z.enum(['es', 'en']).optional().describe('Locale to write (default: "es").'),
           publish: z.boolean().optional().describe('Publish immediately (default: true).'),
         },
