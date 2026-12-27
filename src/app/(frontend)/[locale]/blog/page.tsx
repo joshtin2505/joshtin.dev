@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, BookOpen, Calendar, Clock } from 'lucide-react'
@@ -99,9 +100,25 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
               return (
                 <Card
                   key={post.id}
-                  className="flex flex-col justify-between rounded-xl border border-border bg-card/85 backdrop-blur-sm transition-all hover:border-primary/45 hover:shadow-lg"
+                  className="group flex flex-col justify-between overflow-hidden rounded-xl border border-border bg-card/85 backdrop-blur-sm transition-all hover:border-primary/45 hover:shadow-lg"
                 >
-                  <CardContent className="p-6 space-y-3.5">
+                  {post.coverImageUrl && (
+                    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border/60 bg-muted/40">
+                      <Image
+                        src={post.coverImageUrl}
+                        alt={
+                          locale === 'en'
+                            ? `Cover image for ${post.title}`
+                            : `Imagen de portada de ${post.title}`
+                        }
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transform-none motion-reduce:transition-none"
+                      />
+                    </div>
+                  )}
+
+                  <CardContent className="flex-1 p-6 space-y-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground font-mono">
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <Calendar className="size-3.5" aria-hidden="true" />

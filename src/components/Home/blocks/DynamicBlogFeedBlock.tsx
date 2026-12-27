@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, BookOpen, Calendar, Clock } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -79,12 +80,29 @@ export function DynamicBlogFeedBlock({
                 <SpotlightCard
                   spotlightColor="rgba(59, 130, 246, 0.11)"
                   className={cn(
-                    'group h-full rounded-xl border border-border/80 bg-card/90 backdrop-blur-sm',
-                    'transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/45',
+                    'group h-full overflow-hidden rounded-xl border border-border/80 bg-card/90 backdrop-blur-sm',
+                    'transition-colors duration-300 ease-out hover:border-primary/45',
                     '[&>div:last-child]:flex [&>div:last-child]:h-full [&>div:last-child]:flex-col'
                   )}
                 >
-                  <article className="flex h-full flex-col p-6 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 motion-reduce:transform-none">
+                  <article className="flex h-full flex-col transition-transform duration-300 ease-out group-hover:-translate-y-0.5 motion-reduce:transform-none">
+                    {post.coverImageUrl && (
+                      <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border/60 bg-muted/40">
+                        <Image
+                          src={post.coverImageUrl}
+                          alt={
+                            locale === 'en'
+                              ? `Cover image for ${post.title}`
+                              : `Imagen de portada de ${post.title}`
+                          }
+                          fill
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transform-none motion-reduce:transition-none"
+                        />
+                      </div>
+                    )}
+
+                    <div className="flex flex-1 flex-col p-6">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground font-mono">
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <Calendar className="size-3" aria-hidden="true" />
@@ -150,6 +168,7 @@ export function DynamicBlogFeedBlock({
                           <ArrowRight className="size-3.5" aria-hidden="true" />
                         </Link>
                       </div>
+                    </div>
                     </div>
                   </article>
                 </SpotlightCard>
