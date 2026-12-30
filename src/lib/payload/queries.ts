@@ -874,7 +874,7 @@ export async function getProjectsData(locale: Locale = 'es', limit = 6, onlyFeat
       return getFallbackProjects(limit, onlyFeatured)
     }
 
-    return res.docs.map((doc) => {
+    const mapped = res.docs.map((doc) => {
       const d = doc as Record<string, unknown>
       const techStack: string[] = []
       if (Array.isArray(d.techStack)) {
@@ -890,7 +890,9 @@ export async function getProjectsData(locale: Locale = 'es', limit = 6, onlyFeat
       let imageUrl = resolveMediaUrl(d.coverImage)
       if (!imageUrl) {
         const key = `${String(d.slug || '')} ${String(d.title || '')}`.toLowerCase()
-        if (key.includes('econolab')) {
+        if (key.includes('bafflelab')) {
+          imageUrl = '/mockups/bafflelab.jpg'
+        } else if (key.includes('econolab')) {
           imageUrl = '/mockups/econolab.png'
         } else if (key.includes('la-casita-de-papel') || key.includes('casita de papel')) {
           imageUrl = '/mockups/la-casita-de-papel.png'
@@ -918,6 +920,28 @@ export async function getProjectsData(locale: Locale = 'es', limit = 6, onlyFeat
         imageUrl,
       }
     })
+
+    const hasBaffleLab = mapped.some((p) => `${p.slug} ${p.title}`.toLowerCase().includes('bafflelab'))
+    if (!hasBaffleLab) {
+      const baffleLabEntry: ProjectItem = {
+        id: 'bafflelab-3d',
+        title: 'BaffleLab 3D',
+        slug: 'bafflelab-3d',
+        summary:
+          locale === 'en'
+            ? 'Interactive 3D editor for learning and designing 2-way DIY studio monitors, featuring sealed and bass-reflex acoustic simulation, collision checks, IndexedDB persistence, and cut-ready SVG/DXF/CSV blueprints.'
+            : 'Editor 3D interactivo para aprender y diseñar monitores de estudio DIY de dos vías, con simulación acústica sellada y bass-reflex, detección de colisiones, persistencia en IndexedDB y planos exportables SVG/DXF/PDF/CSV.',
+        featured: true,
+        order: 0,
+        techStack: ['React', 'TypeScript', 'Three.js', 'Vite', 'Tailwind CSS', 'Zustand'],
+        liveUrl: 'https://bafflelab.joshtin.tech',
+        githubUrl: 'https://github.com/joshtin2505/bafflelab-3d',
+        imageUrl: '/mockups/bafflelab.jpg',
+      }
+      return [baffleLabEntry, ...mapped].slice(0, limit)
+    }
+
+    return mapped
   } catch {
     return getFallbackProjects(limit, onlyFeatured)
   }

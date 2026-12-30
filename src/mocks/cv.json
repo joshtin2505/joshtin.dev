@@ -317,6 +317,16 @@
   ],
   "projects": [
     {
+      "name": "BaffleLab 3D",
+      "isActive": true,
+      "description": "Editor 3D interactivo para aprender y diseñar monitores de estudio DIY de dos vías, con simulación acústica sellada y bass-reflex, detección de colisiones, persistencia en IndexedDB y planos exportables SVG/DXF/PDF/CSV.",
+      "highlights": ["3D CAD", "Acoustics", "Open Source", "Web App"],
+      "tecnolgies": ["React", "TypeScript", "Three.js", "Vite", "Tailwind CSS"],
+      "img": ["/mockups/bafflelab.jpg"],
+      "url": "https://bafflelab.joshtin.tech",
+      "repoUrl": "https://github.com/joshtin2505/bafflelab-3d"
+    },
+    {
       "name": "Urbanestia",
       "isActive": false,
       "description": "Plataforma inmobiliaria que ofrece a sus usuarios la posibilidad de encontrar, comprar o arrendar propiedades de manera ágil, segura y moderna.",
